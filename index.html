@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오버워치 최악의 아군 승자승 월드컵</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --ow-canvas: #eceff4;
+      --ow-surface: #ffffff;
+      --ow-ink: #18202c;
+      --ow-ink-soft: #3a4659;
+      --ow-muted: #647287;
+      --ow-border: #d4dce7;
+      --ow-orange: #f99e1a;
+      --ow-orange-hover: #e68a00;
+      --ow-tank: #0088cc;
+      --ow-dmg: #d92b4b;
+      --ow-sup: #159a55;
+    }
+
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background-color: var(--ow-canvas);
+      color: var(--ow-ink);
+      min-height: 100vh;
+      word-break: keep-all;
+    }
+
+    .font-display {
+      font-family: 'Barlow Condensed', 'Pretendard Variable', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .ow-slant {
+      transform: skewX(-8deg);
+    }
+    .ow-unslant {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: skewX(8deg);
+    }
+
+    .ow-btn-primary {
+      background-color: var(--ow-orange);
+      color: #121720;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .ow-btn-primary:hover {
+      background-color: var(--ow-orange-hover);
+    }
+    .ow-btn-primary:active {
+      transform: skewX(-8deg) scale(0.98);
+    }
+
+    .ow-match-card {
+      background-color: var(--ow-surface);
+      border: 2px solid var(--ow-border);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+    .ow-match-card:hover {
+      border-color: var(--ow-orange);
+      box-shadow: 0 12px 28px -10px rgba(24, 32, 44, 0.22);
+    }
+    .ow-match-card:active {
+      transform: scale(0.992);
+    }
+    .ow-match-card:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--ow-orange);
+      outline-offset: 2px;
+    }
+    .ow-match-card.is-champ {
+      border-color: rgba(249, 158, 26, 0.85);
+      box-shadow: 0 10px 26px -12px rgba(249, 158, 26, 0.35);
+    }
+
+    @keyframes challengerEnter {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes stageReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes killfeedIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes announcerPop {
+      0% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -6px) scale(0.98); }
+    }
+    .anim-challenger {
+      animation: challengerEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anim-stage {
+      animation: stageReveal 0.22s ease-out;
+    }
+    .anim-killfeed {
+      animation: killfeedIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anim-announcer {
+      animation: announcerPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-challenger, .anim-stage, .anim-killfeed, .anim-announcer { animation: none !important; }
+      .ow-match-card, .ow-btn-primary { transition: none !important; }
+    }
+
+    /* Subtle tactical scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#f99e1a]/25 selection:text-[#18202c]">
+
+  <!-- Overwatch Orange Top Accent Bar -->
+  <div class="h-1 w-full bg-[#f99e1a]"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#18202c] text-white border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <span class="ow-slant w-9 h-7 bg-[#f99e1a] text-[#18202c] flex items-center justify-center shrink-0">
+          <span class="ow-unslant font-display font-black italic text-lg leading-none">OW</span>
+        </span>
+        <div class="min-w-0">
+          <h1 id="navTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
+            오버워치 최악의 아군 승자승 월드컵
+          </h1>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggleBtn" onclick="toggleSound()" class="h-9 px-3 rounded-sm bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-200 border border-white/10 transition flex items-center gap-1.5" title="효과음 켜기 또는 끄기" aria-label="효과음 토글">
+          <span id="soundIcon" class="inline-flex items-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+          <span class="hidden sm:inline">효과음</span>
+        </button>
+        <button onclick="openFeedbackModal()" class="h-9 px-3 rounded-sm bg-white/5 hover:bg-white/15 text-xs font-bold text-slate-200 border border-white/10 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#f99e1a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+          <span>시나리오 제보</span>
+        </button>
+        <button onclick="openEditor()" class="h-9 px-3.5 rounded-sm bg-white/5 hover:bg-[#f99e1a] hover:text-[#18202c] hover:border-[#f99e1a] text-xs font-bold text-slate-200 border border-white/10 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="hidden sm:inline">커스텀 편집</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10"></main>
+
+  <!-- In-Game Killfeed Overlay -->
+  <div id="killfeed" class="fixed top-20 right-4 z-40 flex flex-col items-end gap-1.5 pointer-events-none max-w-[320px] sm:max-w-[380px]"></div>
+
+  <!-- Streak / Upset Announcer Banner -->
+  <div id="announcerHost" class="fixed top-20 left-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-sm bg-[#18202c] border-l-4 border-[#f99e1a] text-sm font-bold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#18202c]/70 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-sm bg-white border border-[#d4dce7] border-t-4 border-t-[#d92b4b] p-6 shadow-2xl anim-stage">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-[#18202c] mb-2">확인</h3>
+      <p id="confirmMessage" class="text-sm text-[#3a4659] mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-sm bg-[#eceff4] hover:bg-[#dde3ec] text-sm font-bold text-[#3a4659] transition">취소</button>
+        <button onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-sm bg-[#d92b4b] hover:bg-[#b91c3a] text-sm font-bold text-white transition">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scenario Feedback / Suggestion Modal -->
+  <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#18202c]/75 backdrop-blur-xs p-4" onclick="if(event.target===this) closeFeedbackModal()">
+    <div class="w-full max-w-lg rounded-sm bg-white border border-[#d4dce7] border-t-4 border-t-[#f99e1a] shadow-2xl anim-stage overflow-hidden">
+      <div class="px-6 py-4 bg-[#18202c] text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-black text-white">최악의 아군 · 조합 제보</h3>
+          <p class="text-xs text-slate-300 mt-0.5">추가되었으면 하는 아군 유형이나 트롤 조합을 알려주세요.</p>
+        </div>
+        <button onclick="closeFeedbackModal()" class="w-8 h-8 rounded-sm bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition" aria-label="닫기">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="feedbackForm" onsubmit="submitFeedback(event)" class="p-6 space-y-4">
+        <!-- Role selector -->
+        <div>
+          <label class="block text-xs font-extrabold text-[#647287] mb-1.5">역할군</label>
+          <div id="fbRoleGroup" class="grid grid-cols-3 gap-2">
+            <button type="button" data-role="탱커" onclick="selectFeedbackRole('탱커')" class="fb-role-btn h-9 rounded-sm border text-xs font-extrabold transition bg-[#18202c] text-white border-[#18202c]">탱커</button>
+            <button type="button" data-role="딜러" onclick="selectFeedbackRole('딜러')" class="fb-role-btn h-9 rounded-sm border text-xs font-extrabold transition bg-[#f7f9fc] text-[#3a4659] border-[#cbd5e1] hover:border-[#94a3b8]">딜러</button>
+            <button type="button" data-role="힐러" onclick="selectFeedbackRole('힐러')" class="fb-role-btn h-9 rounded-sm border text-xs font-extrabold transition bg-[#f7f9fc] text-[#3a4659] border-[#cbd5e1] hover:border-[#94a3b8]">힐러</button>
+          </div>
+          <input type="hidden" id="fbRole" value="탱커" />
+        </div>
+
+        <!-- Hero input with live portrait preview -->
+        <div>
+          <label for="fbHero" class="block text-xs font-extrabold text-[#647287] mb-1.5">영웅 이름</label>
+          <div class="flex items-center gap-3">
+            <div id="fbHeroPreview" class="w-11 h-11 rounded-xs bg-[#141c28] border border-[#cbd5e1] overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-bold text-slate-400">OW</div>
+            <input id="fbHero" list="owHeroDatalist" type="text" required placeholder="예: 겐지, 라인하르트, 메르시" oninput="updateFeedbackHeroPreview(this.value)" class="flex-1 h-11 px-3.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-sm font-bold text-[#18202c]" />
+          </div>
+          <datalist id="owHeroDatalist"></datalist>
+        </div>
+
+        <!-- Scenario title -->
+        <div>
+          <label for="fbTitle" class="block text-xs font-extrabold text-[#647287] mb-1.5">최악의 상황 문구 (필수)</label>
+          <input id="fbTitle" type="text" required maxlength="80" placeholder="예: 아군 궁극기 타이밍에 빙벽으로 길 막는 메이" class="w-full h-11 px-3.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-sm font-bold text-[#18202c]" />
+        </div>
+
+        <!-- Optional extra note / combo -->
+        <div>
+          <label for="fbNote" class="block text-xs font-extrabold text-[#647287] mb-1.5">추가 설명 또는 추천 조합 (선택)</label>
+          <textarea id="fbNote" rows="2" maxlength="240" placeholder="예: 젠야타+루시우 힐 부족 조합 같은 것도 넣어주세요" class="w-full px-3.5 py-2.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-sm text-[#18202c] resize-none"></textarea>
+        </div>
+
+        <!-- Also add locally -->
+        <label class="flex items-center gap-2 text-xs font-bold text-[#3a4659] cursor-pointer select-none">
+          <input id="fbAddLocal" type="checkbox" checked class="w-4 h-4 accent-[#f99e1a]" />
+          <span>내 월드컵 목록에도 바로 추가하기</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeFeedbackModal()" class="h-10 px-4 rounded-sm bg-[#eceff4] hover:bg-[#dde3ec] text-sm font-bold text-[#3a4659] transition">취소</button>
+          <button id="fbSubmitBtn" type="submit" class="ow-slant ow-btn-primary h-10 px-6 rounded-sm font-black text-sm cursor-pointer">
+            <span class="ow-unslant">제보 보내기</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="handleJSONImport(event)" />
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT 64 SCENARIOS (VERBATIM) & FEEDBACK ENDPOINT CONFIG
+    // =========================================================================
+    const STORAGE_KEY = 'ow_worst_teammate_wc_v1';
+    const FEEDBACK_STORAGE_KEY = 'ow_worst_teammate_feedback_v1';
+
+    // 유저 제보 연동 설정 (디스코드 웹훅 URL만 입력하면 바로 채널로 전송됩니다)
+    const FEEDBACK_CONFIG = {
+      // 'discord' | 'formspree' | 'google-forms'
+      provider: 'discord',
+      // Discord 채널 설정 > 연동 > 웹후크 > 웹후크 URL 복사 후 붙여넣기
+      discordWebhookUrl: '',
+      // (선택) Formspree / Google Forms 사용 시
+      formspreeEndpoint: '',
+      googleFormAction: '',
+      googleFields: {
+        role: 'entry.111111111',
+        hero: 'entry.222222222',
+        title: 'entry.333333333',
+        note: 'entry.444444444',
+      },
+    };
+
+    const DEFAULT_TITLE = '오버워치 최악의 아군 승자승 월드컵';
+
+    const DEFAULT_SCENARIOS = [
+      // [탱커 - 19개]
+      { id: 1, role: '탱커', hero: '라인하르트', title: '무지성으로 돌진만 박는 라인', active: true, customImage: '' },
+      { id: 2, role: '탱커', hero: '라인하르트', title: '방벽만 드는 라인', active: true, customImage: '' },
+      { id: 3, role: '탱커', hero: '라인하르트', title: '망치만 휘두르는 라인', active: true, customImage: '' },
+      { id: 4, role: '탱커', hero: '디바', title: '각폭 각만 하루종일 보는 디바', active: true, customImage: '' },
+      { id: 5, role: '탱커', hero: '도미나', title: '라인 소전 같은 카운터 픽이 나와도 안 바꾸는 도미나', active: true, customImage: '' },
+      { id: 6, role: '탱커', hero: '둠피스트', title: '지가 깊숙이 가놓고 힐러 탓하는 둠피', active: true, customImage: '' },
+      { id: 7, role: '탱커', hero: '레킹볼', title: '뒷라인 어그로 끌고 있다고 우기는 레킹볼', active: true, customImage: '' },
+      { id: 8, role: '탱커', hero: '로드호그', title: '그랩 못 끄는 로드호그', active: true, customImage: '' },
+      { id: 9, role: '탱커', hero: '로드호그', title: '하루종일 힐밴 맞는 로드호그', active: true, customImage: '' },
+      { id: 10, role: '탱커', hero: '로드호그', title: '상대 디바 궁 그랩으로 끌어오는 로드호그', active: true, customImage: '' },
+      { id: 11, role: '탱커', hero: '시그마', title: '방벽 회수 안 하는 시그마', active: true, customImage: '' },
+      { id: 12, role: '탱커', hero: '마우가', title: '무지성 돌진하는 마우가', active: true, customImage: '' },
+      { id: 13, role: '탱커', hero: '윈스턴', title: '방벽 쿨인데 적진 한 가운데 뛰는 윈스턴', active: true, customImage: '' },
+      { id: 14, role: '탱커', hero: '윈스턴', title: '원시의 분노로 상대 다 살려주는 윈스턴', active: true, customImage: '' },
+      { id: 15, role: '탱커', hero: '윈스턴', title: '점프팩 날아가면서 방벽 이상한 데 까는 윈스턴', active: true, customImage: '' },
+      { id: 16, role: '탱커', hero: '오리사', title: '궁각이라며 갑자기 1 대 5 궁쓰는 오리사', active: true, customImage: '' },
+      { id: 17, role: '탱커', hero: '자리야', title: '방벽 2개 한 번에 다 쓰는 자리야', active: true, customImage: '' },
+      { id: 18, role: '탱커', hero: '자리야', title: '아군 용검에 주방 안 주는 자리야', active: true, customImage: '' },
+      { id: 19, role: '탱커', hero: '정커퀸', title: '버프되기 전 정커퀸', active: true, customImage: '' },
+
+      // [딜러 - 20개]
+      { id: 20, role: '딜러', hero: '파라', title: '현 시점 파르시 강요하는 파라', active: true, customImage: '' },
+      { id: 21, role: '딜러', hero: '겐지', title: '뽕받고 용검 0킬하는 겐지', active: true, customImage: '' },
+      { id: 22, role: '딜러', hero: '겐지', title: '진입용 선질풍 쓰는 겐지(궁 없음)', active: true, customImage: '' },
+      { id: 23, role: '딜러', hero: '겐지', title: '원거리 포킹 겐지', active: true, customImage: '' },
+      { id: 24, role: '딜러', hero: '리퍼', title: '허공에 죽음의 꽃 쓰는 0킬 리퍼', active: true, customImage: '' },
+      { id: 25, role: '딜러', hero: '리퍼', title: '대박궁만 노리는 리퍼', active: true, customImage: '' },
+      { id: 26, role: '딜러', hero: '리퍼', title: '원거리 짤짤이 리퍼', active: true, customImage: '' },
+      { id: 27, role: '딜러', hero: '메이', title: '아군 기지 입구 빙벽으로 막는 메이', active: true, customImage: '' },
+      { id: 28, role: '딜러', hero: '메이', title: '망치 등 궁극기 등 빙벽으로 막는 메이', active: true, customImage: '' },
+      { id: 29, role: '딜러', hero: '벤데타', title: '혼자 진입해 꼬라박는 벤데타', active: true, customImage: '' },
+      { id: 30, role: '딜러', hero: '솔저: 76', title: '궁 쓰고 포커싱 당해 죽는 0킬 솔저', active: true, customImage: '' },
+      { id: 31, role: '딜러', hero: '시메트라', title: '시작 직후 1m 포탈 쓰는 시메트라', active: true, customImage: '' },
+      { id: 32, role: '딜러', hero: '애쉬', title: '밥 낙사 시키는 애쉬', active: true, customImage: '' },
+      { id: 33, role: '딜러', hero: '위도우메이커', title: '계속 감감무소식인 위도우메이커', active: true, customImage: '' },
+      { id: 34, role: '딜러', hero: '정크랫', title: '타이어 궁 자꾸 깨지는 정크랫', active: true, customImage: '' },
+      { id: 35, role: '딜러', hero: '토르비욘', title: '포탑 깔고 망치질만 하는 토르비욘', active: true, customImage: '' },
+      { id: 36, role: '딜러', hero: '한조', title: '자탄 맛깔나게 썼는데 궁 이상한 데 쓰는 한조', active: true, customImage: '' },
+      { id: 37, role: '딜러', hero: '캐서디', title: '난사만 쓰는 캐서디', active: true, customImage: '' },
+      { id: 38, role: '딜러', hero: '캐서디', title: '맨날 뒤돌아서 석양 대박만 보는 캐서디(정작 0킬)', active: true, customImage: '' },
+      { id: 39, role: '딜러', hero: '트레이서', title: '탱커위주로 공격하는 정면 트레이서', active: true, customImage: '' },
+
+      // [힐러 - 25개]
+      { id: 40, role: '힐러', hero: '라이프위버', title: '궁 썼는데 갑자기 구원의 손길 쓰는 라이프위버(트롤)', active: true, customImage: '' },
+      { id: 41, role: '힐러', hero: '루시우', title: '힐만 키는 루시우', active: true, customImage: '' },
+      { id: 42, role: '힐러', hero: '루시우', title: '이속만 키는 루시우', active: true, customImage: '' },
+      { id: 43, role: '힐러', hero: '메르시', title: '힐만하는 메르시', active: true, customImage: '' },
+      { id: 44, role: '힐러', hero: '메르시', title: '공버프만 하는 메르시', active: true, customImage: '' },
+      { id: 45, role: '힐러', hero: '메르시', title: '상대 있는데 무지성 부활하는 메르시', active: true, customImage: '' },
+      { id: 46, role: '힐러', hero: '모이라', title: '자꾸 돌아서 딜만 하는 모이라', active: true, customImage: '' },
+      { id: 47, role: '힐러', hero: '모이라', title: '딜 0 힐만 하는 모이라', active: true, customImage: '' },
+      { id: 48, role: '힐러', hero: '미즈키', title: '상대 뭐 나올지 모르는데 선픽하는 미즈키', active: true, customImage: '' },
+      { id: 49, role: '힐러', hero: '바티스트', title: '별 거 아닌데 불사장치 까는 바티스트', active: true, customImage: '' },
+      { id: 50, role: '힐러', hero: '브리기테', title: '라인인줄 알고 돌격하는 브리기테', active: true, customImage: '' },
+      { id: 51, role: '힐러', hero: '브리기테', title: '수리팩만 주는 브리기테', active: true, customImage: '' },
+      { id: 52, role: '힐러', hero: '솜브라', title: '힐 안하고 암살각만 보는 솜브라', active: true, customImage: '' },
+      { id: 53, role: '힐러', hero: '아나', title: '나노 타이밍 이상하게 쓰는 아나', active: true, customImage: '' },
+      { id: 54, role: '힐러', hero: '아나', title: '탱커한테만 나노 쓰는 아나', active: true, customImage: '' },
+      { id: 55, role: '힐러', hero: '아나', title: '자힐용 수류탄만 쓰는 아나', active: true, customImage: '' },
+      { id: 56, role: '힐러', hero: '아나', title: '안 땡기고 뒤에만 있다가 나노 못 주는 아나', active: true, customImage: '' },
+      { id: 57, role: '힐러', hero: '냥이', title: '하루종일 운반만 하다가 힐량 낮은 냥이', active: true, customImage: '' },
+      { id: 58, role: '힐러', hero: '냥이', title: '장난친다고 낙사시키는 냥이', active: true, customImage: '' },
+      { id: 59, role: '힐러', hero: '젠야타', title: '힐만 하는 젠야타', active: true, customImage: '' },
+      { id: 60, role: '힐러', hero: '젠야타', title: '딜만 하는 젠야타', active: true, customImage: '' },
+      { id: 61, role: '힐러', hero: '키리코', title: '무리하게 순보 타서 같이 죽는 키리코', active: true, customImage: '' },
+      { id: 62, role: '힐러', hero: '키리코', title: '추모방울 키리코', active: true, customImage: '' },
+      { id: 63, role: '힐러', hero: '키리코', title: '1M 여우길 까는 키리코', active: true, customImage: '' },
+      { id: 64, role: '힐러', hero: '키리코', title: '하루종일 사이드만 도는 딜리코', active: true, customImage: '' },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    let state = {
+      screen: 'start', // 'start' | 'game' | 'result' | 'editor'
+      title: DEFAULT_TITLE,
+      items: [],
+      soundOn: true,
+      // Start options
+      mode: 'winner-stays', // 'winner-stays' | 'tournament'
+      roleFilter: 'all',    // 'all' | '탱커' | '딜러' | '힐러' | 'custom'
+      orderMode: 'random',  // 'random' | 'sequential'
+      userMainRole: '올라운드', // '올라운드' | '탱커' | '딜러' | '힐러'
+      // Active game state
+      game: null,
+      // Editor state
+      editorSearch: '',
+      editorRole: '전체',
+      editingId: null,
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            state.title = parsed.title || DEFAULT_TITLE;
+            state.items = parsed.items;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+      state.title = DEFAULT_TITLE;
+      state.items = DEFAULT_SCENARIOS.map(x => ({ ...x }));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          title: state.title,
+          items: state.items
+        }));
+      } catch (e) {
+        showToast('저장 공간이 부족합니다. 업로드 이미지 용량을 줄여주세요.');
+      }
+      document.getElementById('navTitle').textContent = state.title;
+      document.title = state.title;
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API SOUND EFFECTS
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === 'upset') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.setValueAtTime(540, now + 0.07);
+          osc.frequency.setValueAtTime(720, now + 0.14);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'streak') {
+          const notes = [440, 587.33, 880];
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(ctx.destination);
+            const t = now + idx * 0.065;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            o.start(t);
+            o.stop(t + 0.25);
+          });
+        } else if (type === 'victory') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(ctx.destination);
+            const t = now + idx * 0.09;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            o.start(t);
+            o.stop(t + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundIcon').innerHTML = state.soundOn
+        ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+        : '<svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      if (state.soundOn) playSound('click');
+    }
+
+    // =========================================================================
+    // 4. TOAST & CONFIRM MODAL HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmed && confirmCallback) confirmCallback();
+      confirmCallback = null;
+    }
+
+    // =========================================================================
+    // 4-A. SCENARIO FEEDBACK MODAL (FORMSPREE / GOOGLE FORMS)
+    // =========================================================================
+    function populateHeroDatalist() {
+      const dl = document.getElementById('owHeroDatalist');
+      if (!dl || dl.children.length > 0) return;
+      const names = Object.keys(HERO_PORTRAITS);
+      dl.innerHTML = names.map(n => `<option value="${escHTML(n)}"></option>`).join('');
+    }
+
+    function selectFeedbackRole(role) {
+      document.getElementById('fbRole').value = role;
+      document.querySelectorAll('.fb-role-btn').forEach(btn => {
+        const active = btn.getAttribute('data-role') === role;
+        btn.className = `fb-role-btn h-9 rounded-sm border text-xs font-extrabold transition ${active ? 'bg-[#18202c] text-white border-[#18202c]' : 'bg-[#f7f9fc] text-[#3a4659] border-[#cbd5e1] hover:border-[#94a3b8]'}`;
+      });
+    }
+
+    function updateFeedbackHeroPreview(heroName) {
+      const box = document.getElementById('fbHeroPreview');
+      if (!box) return;
+      const url = getDefaultHeroImage(heroName);
+      if (url) {
+        box.innerHTML = `<img src="${escHTML(url)}" alt="${escHTML(heroName)}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />`;
+      } else {
+        box.innerHTML = `<span class="text-[10px] font-bold text-slate-400">OW</span>`;
+      }
+    }
+
+    function isExternalFeedbackConfigured() {
+      if (FEEDBACK_CONFIG.provider === 'discord') {
+        return Boolean(FEEDBACK_CONFIG.discordWebhookUrl && FEEDBACK_CONFIG.discordWebhookUrl.trim());
+      }
+      if (FEEDBACK_CONFIG.provider === 'formspree') {
+        return Boolean(FEEDBACK_CONFIG.formspreeEndpoint && FEEDBACK_CONFIG.formspreeEndpoint.trim());
+      }
+      if (FEEDBACK_CONFIG.provider === 'google-forms') {
+        return Boolean(FEEDBACK_CONFIG.googleFormAction && FEEDBACK_CONFIG.googleFormAction.trim());
+      }
+      return false;
+    }
+
+    function openFeedbackModal() {
+      populateHeroDatalist();
+      const modal = document.getElementById('feedbackModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const heroInput = document.getElementById('fbHero');
+      if (heroInput) heroInput.focus();
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById('feedbackModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitFeedback(event) {
+      event.preventDefault();
+      const role = document.getElementById('fbRole').value || '탱커';
+      const hero = document.getElementById('fbHero').value.trim();
+      const title = document.getElementById('fbTitle').value.trim();
+      const note = document.getElementById('fbNote').value.trim();
+      const addLocal = document.getElementById('fbAddLocal').checked;
+      const btn = document.getElementById('fbSubmitBtn');
+
+      if (!hero || !title) {
+        showToast('영웅 이름과 최악의 상황 문구를 모두 입력해 주세요.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+
+      const payload = {
+        role,
+        hero,
+        title,
+        note,
+        submittedAt: new Date().toISOString(),
+      };
+
+      // Save submission record locally as backup
+      try {
+        const prev = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
+        prev.unshift(payload);
+        localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(prev.slice(0, 100)));
+      } catch (e) {}
+
+      // Send to Discord Webhook (or Formspree / Google Forms) if configured
+      let sentRemotely = false;
+      try {
+        if (FEEDBACK_CONFIG.provider === 'discord' && FEEDBACK_CONFIG.discordWebhookUrl.trim()) {
+          const roleColorInt = role === '탱커' ? 0x0088cc : role === '딜러' ? 0xd92b4b : 0x159a55;
+          const portraitUrl = getDefaultHeroImage(hero);
+          const embed = {
+            title: `[${role}] ${hero} — 새 시나리오 제보`,
+            description: `**${title}**`,
+            color: roleColorInt,
+            fields: note ? [{ name: '추가 설명 / 추천 조합', value: note }] : [],
+            footer: { text: state.title },
+            timestamp: new Date().toISOString(),
+          };
+          if (portraitUrl) {
+            embed.thumbnail = { url: portraitUrl };
+          }
+          const res = await fetch(FEEDBACK_CONFIG.discordWebhookUrl.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: '오버워치 최악의 아군 제보봇',
+              embeds: [embed],
+            }),
+          });
+          if (!res.ok) throw new Error('Discord webhook response not ok');
+          sentRemotely = true;
+        } else if (FEEDBACK_CONFIG.provider === 'formspree' && FEEDBACK_CONFIG.formspreeEndpoint.trim()) {
+          const res = await fetch(FEEDBACK_CONFIG.formspreeEndpoint.trim(), {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              역할군: role,
+              영웅: hero,
+              상황문구: title,
+              추가설명: note || '(없음)',
+            }),
+          });
+          if (!res.ok) throw new Error('Formspree response not ok');
+          sentRemotely = true;
+        } else if (FEEDBACK_CONFIG.provider === 'google-forms' && FEEDBACK_CONFIG.googleFormAction.trim()) {
+          const fd = new FormData();
+          const f = FEEDBACK_CONFIG.googleFields;
+          if (f.role) fd.append(f.role, role);
+          if (f.hero) fd.append(f.hero, hero);
+          if (f.title) fd.append(f.title, title);
+          if (f.note) fd.append(f.note, note);
+          await fetch(FEEDBACK_CONFIG.googleFormAction.trim(), {
+            method: 'POST',
+            mode: 'no-cors',
+            body: fd,
+          });
+          sentRemotely = true;
+        }
+      } catch (err) {
+        console.warn('Feedback submit failed:', err);
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        showToast('제보 전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      // Optionally add directly to user's local world cup items
+      if (addLocal) {
+        const nextId = state.items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 100) + 1;
+        state.items.unshift({ id: nextId, role, hero, title, active: true, customImage: '' });
+        saveData();
+        if (state.screen === 'start' || state.screen === 'editor') render();
+      }
+
+      document.getElementById('feedbackForm').reset();
+      selectFeedbackRole('탱커');
+      updateFeedbackHeroPreview('');
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      closeFeedbackModal();
+
+      if (sentRemotely) {
+        showToast(addLocal ? '제보가 전송되었고, 내 월드컵 목록에도 추가되었습니다.' : '제보가 정상적으로 전송되었습니다.');
+      } else {
+        showToast(addLocal ? '제보가 기록되었고, 내 월드컵 목록에 바로 추가되었습니다.' : '제보가 로컬에 기록되었습니다.');
+      }
+    }
+
+    // =========================================================================
+    // 4-B. IN-GAME KILLFEED, ANNOUNCER, DREAM TEAM & MENTAL ANALYSIS
+    // =========================================================================
+    function clearKillfeed() {
+      const kf = document.getElementById('killfeed');
+      if (kf) kf.innerHTML = '';
+      const ah = document.getElementById('announcerHost');
+      if (ah) ah.innerHTML = '';
+    }
+
+    function pushKillfeed(winner, loser, isUpset) {
+      const kf = document.getElementById('killfeed');
+      if (!kf) return;
+      const wRc = roleColors(winner.role);
+      const lRc = roleColors(loser.role);
+
+      const row = document.createElement('div');
+      row.className = 'anim-killfeed bg-[#18202c]/95 text-white px-3 py-1.5 rounded-xs shadow-lg border border-white/10 flex items-center gap-2 text-xs';
+      row.style.borderLeft = `3px solid ${wRc.bar}`;
+      row.style.borderRight = `3px solid ${lRc.bar}`;
+      row.innerHTML = `
+        <span class="font-extrabold text-white truncate max-w-[110px]">${escHTML(winner.hero)}</span>
+        <span class="inline-flex items-center gap-1 shrink-0 ${isUpset ? 'text-[#f99e1a]' : 'text-slate-400'}">
+          ${isUpset ? '<span class="text-[10px] font-black px-1 bg-[#f99e1a] text-[#18202c] rounded-xs">역전</span>' : ''}
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 12h11.17l-4.58-4.59L13 6l7 7-7 7-1.41-1.41L16.17 14H5v-2z"/></svg>
+        </span>
+        <span class="font-semibold text-slate-400 line-through truncate max-w-[110px]">${escHTML(loser.hero)}</span>
+      `;
+      kf.appendChild(row);
+      while (kf.children.length > 4) {
+        kf.removeChild(kf.firstChild);
+      }
+      setTimeout(() => {
+        row.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        row.style.opacity = '0';
+        row.style.transform = 'translateX(14px)';
+        setTimeout(() => row.remove(), 260);
+      }, 3100);
+    }
+
+    let announcerTimer = null;
+    function showAnnouncer(headline, detail, tone = 'orange') {
+      const host = document.getElementById('announcerHost');
+      if (!host) return;
+      clearTimeout(announcerTimer);
+      const bg = tone === 'red' ? 'bg-[#d92b4b] text-white' : 'bg-[#f99e1a] text-[#18202c]';
+      const subBg = 'bg-[#18202c] text-white border-white/15';
+      host.innerHTML = `
+        <div class="anim-announcer flex flex-col items-center">
+          <div class="ow-slant ${bg} px-6 py-1.5 shadow-2xl border-2 border-white/90">
+            <span class="ow-unslant font-display italic font-black text-xl sm:text-2xl tracking-wide leading-none">${escHTML(headline)}</span>
+          </div>
+          <div class="mt-1 px-3.5 py-1 rounded-xs ${subBg} border text-[11px] sm:text-xs font-bold shadow-lg whitespace-nowrap">
+            ${escHTML(detail)}
+          </div>
+        </div>
+      `;
+      announcerTimer = setTimeout(() => {
+        if (host) host.innerHTML = '';
+      }, 2150);
+    }
+
+    function buildWorstDreamTeam(ranking) {
+      const pickByRole = (role, count) => {
+        const candidates = ranking.filter(r => r.item.role === role);
+        const picked = [];
+        const usedHeroes = new Set();
+        for (const c of candidates) {
+          if (picked.length >= count) break;
+          if (!usedHeroes.has(c.item.hero)) {
+            picked.push(c);
+            usedHeroes.add(c.item.hero);
+          }
+        }
+        if (picked.length < count) {
+          for (const c of candidates) {
+            if (picked.length >= count) break;
+            if (!picked.includes(c)) picked.push(c);
+          }
+        }
+        return picked;
+      };
+
+      const tanks = pickByRole('탱커', 1);
+      const dmgs = pickByRole('딜러', 2);
+      const sups = pickByRole('힐러', 2);
+      const roster = [...tanks, ...dmgs, ...sups];
+
+      const totalTopWins = roster.reduce((acc, r) => acc + r.wins, 0);
+      const maxTopStreak = roster.reduce((acc, r) => Math.max(acc, r.maxStreak), 0);
+      const rawRate = Math.max(0.3, Math.min(4.8, 5.2 - (totalTopWins * 0.08 + maxTopStreak * 0.14)));
+      const winRate = rawRate.toFixed(1);
+
+      let verdict = '화물은 안 밀리고 채팅창만 활활 타오르는 조합입니다.';
+      if (roster.length < 5) {
+        verdict = '단일 역할군 필터로 진행되어 5인 조합은 부분 편성되었습니다.';
+      } else if (maxTopStreak >= 10) {
+        verdict = '첫 한타 시작 15초 만에 팀 보이스가 조용해지는 재앙 조합입니다.';
+      } else if (tanks[0] && tanks[0].wins >= 5) {
+        verdict = '앞라인이 증발하고 뒷라인이 각자도생하는 전설의 1분 컷 조합입니다.';
+      } else if (sups.reduce((a, b) => a + b.wins, 0) >= 8) {
+        verdict = '힐팩 위치 암기가 필수인 무힐 서바이벌 하드코어 조합입니다.';
+      } else if (dmgs.reduce((a, b) => a + b.wins, 0) >= 8) {
+        verdict = '딜량은 허공에 뿌리고 킬로그는 상대 팀만 채워주는 평화주의 조합입니다.';
+      }
+
+      return { roster, winRate, verdict };
+    }
+
+    function buildMentalAnalysis(g, roleWins, ranking) {
+      const mainRole = state.userMainRole || '올라운드';
+      const totalH = Math.max(1, g.history.length);
+      const sortedRoles = ['탱커', '딜러', '힐러']
+        .map(role => ({ role, wins: roleWins[role] || 0, pct: Math.round(((roleWins[role] || 0) / totalH) * 100) }))
+        .sort((a, b) => b.wins - a.wins);
+      const top = sortedRoles[0];
+
+      // Nemesis hero (aggregated wins across all scenarios of the same hero)
+      const heroTotals = {};
+      ranking.forEach(r => {
+        const h = r.item.hero;
+        heroTotals[h] = (heroTotals[h] || 0) + r.wins;
+      });
+      const nemesisEntry = Object.entries(heroTotals).sort((a, b) => b[1] - a[1])[0];
+      const nemesisHero = nemesisEntry ? nemesisEntry[0] : (g.winner ? g.winner.hero : '');
+      const nemesisWins = nemesisEntry ? nemesisEntry[1] : 0;
+
+      const matrix = {
+        '힐러': {
+          '탱커': { badge: '힐각 실종 피해자', text: `힐러 유저답게 시야 밖으로 돌진해 버리는 탱커 트롤에 특히 분노했습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '딜러': { badge: '케어 포기 선언', text: `힐러 유저 입장에서 케어해 줘도 킬을 못 내는 딜러 트롤이 가장 혈압을 올렸습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '힐러': { badge: '옆자리 힐러 감시자', text: `같은 힐러 유저로서 파트너 힐러의 트롤링만큼은 도저히 참을 수 없으셨군요 (${top.role} 선택률 ${top.pct}%).` },
+        },
+        '탱커': {
+          '탱커': { badge: '탱커 자존심 수호자', text: `탱커 유저답게 같은 탱커 포지션의 무리한 플레이에 가장 엄격한 기준을 적용했습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '딜러': { badge: '앞라인 고독사 경험자', text: `자리 다 만들어 줬는데 포커싱 안 해주는 딜러 트롤에 가장 크게 공감하셨습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '힐러': { badge: '힐 절실한 최전선', text: `앞라인을 버티는 탱커 유저답게 힐·케어가 끊기는 힐러 트롤에 가장 민감하게 반응했습니다 (${top.role} 선택률 ${top.pct}%).` },
+        },
+        '딜러': {
+          '탱커': { badge: '각 안 나오는 딜러', text: `딜러 유저답게 공간을 못 열어 주는 탱커 트롤에 가장 답답함을 느끼셨습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '딜러': { badge: '딜 차이 예민보스', text: `같은 딜러 유저로서 옆자리 딜러의 트롤링과 0킬 궁극기를 도저히 눈 뜨고 못 봐주셨군요 (${top.role} 선택률 ${top.pct}%).` },
+          '힐러': { badge: '힐 요청 핑 마스터', text: `교전 중 케어가 절실한 딜러 유저답게 힐러 트롤에 가장 큰 분노를 표출했습니다 (${top.role} 선택률 ${top.pct}%).` },
+        },
+        '올라운드': {
+          '탱커': { badge: '앞라인 붕괴 경계령', text: `전 포지션을 두루 보는 올라운드 유저 시각에서, 게임 흐름을 가장 크게 망치는 건 탱커 트롤이었습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '딜러': { badge: '킬로그 감별사', text: `올라운드 유저 기준으로 결국 결정력이 사라지는 딜러 트롤을 가장 치명적으로 평가했습니다 (${top.role} 선택률 ${top.pct}%).` },
+          '힐러': { badge: '팀 유지력 중시형', text: `올라운드 유저 시각에서 팀 전체를 무너뜨리는 힐러 트롤을 가장 견디기 힘들어했습니다 (${top.role} 선택률 ${top.pct}%).` },
+        },
+      };
+
+      const pickedCopy = (matrix[mainRole] && matrix[mainRole][top.role]) || matrix['올라운드'][top.role];
+      return {
+        mainRole,
+        topRole: top.role,
+        topPct: top.pct,
+        badge: pickedCopy.badge,
+        summary: pickedCopy.text,
+        nemesisHero,
+        nemesisWins,
+      };
+    }
+
+    // =========================================================================
+    // 5. OFFICIAL HERO PORTRAITS & FALLBACK SVG ENGINE
+    // =========================================================================
+    const HERO_PORTRAITS = {
+      '아나': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/985b06beae46b7ba3ca87d1512d0fc62ca7f206ceca58ef16fc44d43a1cc84ed.png',
+      '안란': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/2c38b41d79a1ce9a08b9ad8eb7edf3ff819bd448af16a5815be8c7fdb7203aa0.png',
+      '애쉬': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4076bbaa2eb52a0bfe612434071e56e7702d5454473dbbea2f9e392a9d997a94.png',
+      '바티스트': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/d4e6f1ca45d9f88fa89260787397f141a6f007b14e5b26698883b6a17bab9680.png',
+      '바스티온': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4ede795c2a681aaccfa72d0c901cba0cb8a2c292fd6a97b2ba9faed161c2d184.png',
+      '브리기테': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/795fba91376d87d441a7f359ae12a3175dfa95825ccc4414cc6b95b129fc4cb0.png',
+      '캐서디': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/9240cd64cc8ef58df9acbf55204ab1b5d8578f743fda5931f0dbccbd75ab841b.png',
+      'D.Mon': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/a46c60b8562fdbd0b8308396d0808f7606fba208bc67cccf3f82fe56d2c73b9d.png',
+      '독트린': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/2492a15c575c12314907d0d77501ec337b4d56796bc7f03e5dfb50d415612bae.png',
+      '도미나': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/1161c112292c56c052c0ae711792fcde06e3251b98bc9709e582dd7585b5dcd6.png',
+      '둠피스트': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ff5c54f43ad253c7faeda9c4ed31d42582ea6b19205d197866f3dd0c0aa14c16.png',
+      'D.Va': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/df5a5532862d9292634fb3dc0e51a4705aa601de65e5e815513ccc663d84de56.png',
+      '에코': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/d4f2d5b0c2b7e82d61353186c5f23152ccba9d3569b50839aa580dca3e9114ba.png',
+      '엠레': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/c51e2f698138861c0e3b6cfab3c3ca9d67fd709be175e7c397aa6f2649712a30.png',
+      '프레야': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/811963897c352d9f178bec882d94bd0281074feee7c429c5145b6b8ea8ebe862.png',
+      '겐지': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/156b12c20b1aea872c1eeb5bb37a7de1047b2ab30ecefd0663a8925badde1ea8.png',
+      '한조': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/78b61c3e806fb26b02b8980fba62189155074fc15bd865b0883268e546030be5.png',
+      '해저드': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ca48b96dbae6ea7f58ce8a5e73513c8c62b1685bdbf258020fb78bb21a008b5f.png',
+      '일리아리': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ce42d1455e03e79f321345fea84b27a8918b5db8bd7ab9b2ca9e569606ede9e4.png',
+      '제트팩 캣': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/03a184cd0de27091e0099ac22635ad9615a8f6997881a5c25cc5f2444764f729.png',
+      '정커퀸': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/06eeecb359f311f43a8f5121d4f9f3a93c565d70b30e94ef543c05596c9a39dc.png',
+      '정크랫': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/7660b9fc6f25f30858fdd8797fe0d52b2306f1e78fef99843f58a274e69af046.png',
+      '주노': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/c0167d251e57b0aa2b1e16c37d87f0e7c77263db9dd0503d77b5f2589bf3e4a0.png',
+      '키리코': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/408603fe037e8576078eaac5eab2fb251489ced4003b11f5f522776d43d0b83d.png',
+      '라이프위버': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/3376515cebed0904012e67e956f6d1b9c12e03da642845eeaf787b7e4c7b339d.png',
+      '루시우': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/040bb13f5123ab93faad2f95627ba184608aef4b2469a4d3003859c7087df044.png',
+      '마우가': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/33d39bb439c08975197fc52eff4874716839711b5356c4fdc174f9c24bac1d0e.png',
+      '메이': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4a55ced3bd597fb08e0fde9dc007f8543ac616ba98ca3db9b0e4d871a8ae17f8.png',
+      '메르시': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/3bfb8bd8ec827e53d870f1238ab73d8aa1f5dbfbcfaaf7f96ffcd35b5c6102ab.png',
+      '미즈키': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/a9733c2367e0cbd70b9316fd2e1e17028653ec56d0051ea6ff098531dc4f99fc.png',
+      '모이라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/f48f8485056d5d00dad195859188d23e50f7126b8b08b5646f46ef1b42f5e1de.png',
+      '오리사': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/a73958a28551f5254f3ab3f97c5f5f8d698a95c0b6a515d1a2b1caac169205a6.png',
+      '파라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/60ac2d5de4a6d34644d8872233da402f1436c87f804bb11a21661bb30bf4a51f.png',
+      '라마트라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ddef7c9fb8ce4256e8508196b486f81950efe7aaa6cf27fec4668beb4cd15774.png',
+      '리퍼': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/dc6ff07ac790c00dc95a40882449617bb6e0e38906b353a630cffe0c815270a9.png',
+      '라인하르트': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/551fbe070c16fdfcc17f7f1de63af22c53e7d2f1340fc2f3172441504527bc4e.png',
+      '로드호그': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/89ddf07e4b619ed96169042e296a1b8856d102746f35add88284b44a9a5a6a03.png',
+      '시온': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/070481cf871590a2b45a51d1335f9fe3d65eb4e4d361ecdd998b34fae2ed65d5.png',
+      '시에라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4bfd3d8b95844231115cb5bf4db03344c71bc3e865189c52403b2dc51438e63a.png',
+      '시그마': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/a4c032fa466c9a6d9c6974747635d7ef910027f91cd58892af0c899db565f92d.png',
+      '소전': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/82b8c1b8765dcb9a0ba16e343c3516bf324c771ac81e9878473280216e70a889.png',
+      '솔저: 76': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/c93b5f0a528c40473188f77cc2a267aee7d5b6cf5c9e104105d634b4388674e2.png',
+      '솜브라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/47727b02a16e3bd7b2447d86ae1edf11587bc320b2aecb4f2f16a7ca4ad4e8a0.png',
+      '시메트라': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ebec57e8bd68b3d4383edfeb34f8f52dd0b94a6467d594c2fee722e8a97c32aa.png',
+      '토르비욘': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/ce17118cedc29b0d2ac1e059666bed36b9531c85079b0b894bb402d12c917ba9.png',
+      '트레이서': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4504f6f15cb3feaa92ecd38e01dcf751cb5abdac2e0bb52d0555727e53277502.png',
+      '벤데타': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/cf8ffb52b6f315546d5e94e9d6defad5a2c570798776956de23f47536f9529da.png',
+      '벤처': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/dcab9123f5f55df22e54d4e797de43c71b917e0149dd059a7fd6136f48464cd0.png',
+      '위도우메이커': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/6e4702b45f196aaf51555cf57327322721f45458b17f5f0643ed008a88378259.png',
+      '윈스턴': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/46a10db3aa908c590ddc4e7606376a88143d1f1306ecfbea043263040f9529a5.png',
+      '레킹볼': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/9ef1d58867136e0b26f928d896000b9dab216118f6e2f59e53f2e975e1e27afa.png',
+      '우양': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/4959500b495b35c0908be2abda56b53f2601b2c5cc39a1cfde8df1bffd38d66d.png',
+      '자리야': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/9b6f63cc66ddf9d5e0862173c733cc0d2e574c5c89357798d91b93b2f95a7080.png',
+      '젠야타': 'https://d15f34w2p8l1cc.cloudfront.net/overwatch/7d1546b1541a8afc39353f9337a408d6275a141b0432b7e560ef61579996b0fc.png',
+    };
+
+    const HERO_PORTRAIT_ALIASES = {
+      '디바': 'D.Va',
+      'd.va': 'D.Va',
+      'dva': 'D.Va',
+      '냥이': '제트팩 캣',
+      '제트팩캣': '제트팩 캣',
+      '솔저': '솔저: 76',
+      '솔저76': '솔저: 76',
+      '솔저:76': '솔저: 76',
+      '라인': '라인하르트',
+      '둠피': '둠피스트',
+      '호그': '로드호그',
+      '정커 퀸': '정커퀸',
+      '레킹 볼': '레킹볼',
+      '위도우': '위도우메이커',
+      '트레': '트레이서',
+      '토르': '토르비욘',
+      '위버': '라이프위버',
+      '맥크리': '캐서디',
+    };
+
+    function getDefaultHeroImage(heroName) {
+      if (!heroName) return '';
+      const raw = String(heroName).trim();
+      if (HERO_PORTRAITS[raw]) return HERO_PORTRAITS[raw];
+      const lower = raw.toLowerCase();
+      const aliasTarget = HERO_PORTRAIT_ALIASES[raw] || HERO_PORTRAIT_ALIASES[lower];
+      if (aliasTarget && HERO_PORTRAITS[aliasTarget]) return HERO_PORTRAITS[aliasTarget];
+      return '';
+    }
+
+    // =========================================================================
+    // 5-B. BESPOKE COMIC SVG ILLUSTRATION ENGINE (FALLBACK FOR ALL 64 SCENARIOS)
+    // =========================================================================
+    function escHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function roleColors(role) {
+      if (role === '탱커') {
+        return {
+          main: '#0088cc',
+          dark: '#0f2740',
+          badge: 'bg-[#0088cc]/10 text-[#006da6] border-[#0088cc]/25',
+          darkBadge: 'bg-[#0088cc]/20 text-[#7dd3fc] border-[#0088cc]/40',
+          bar: '#0088cc',
+          hex: '#0088cc',
+        };
+      }
+      if (role === '딜러') {
+        return {
+          main: '#d92b4b',
+          dark: '#38121f',
+          badge: 'bg-[#d92b4b]/10 text-[#be1d3b] border-[#d92b4b]/25',
+          darkBadge: 'bg-[#d92b4b]/20 text-[#fda4af] border-[#d92b4b]/40',
+          bar: '#d92b4b',
+          hex: '#d92b4b',
+        };
+      }
+      return {
+        main: '#159a55',
+        dark: '#0f2d1e',
+        badge: 'bg-[#159a55]/10 text-[#117d45] border-[#159a55]/25',
+        darkBadge: 'bg-[#159a55]/20 text-[#86efac] border-[#159a55]/40',
+        bar: '#159a55',
+        hex: '#159a55',
+      };
+    }
+
+    function roleIconSVG(role, cls = 'w-3.5 h-3.5') {
+      if (role === '탱커') {
+        return `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>`;
+      }
+      if (role === '딜러') {
+        return `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="6" width="3.5" height="12" rx="1"/><rect x="10.25" y="4" width="3.5" height="14" rx="1"/><rect x="16.5" y="6" width="3.5" height="12" rx="1"/></svg>`;
+      }
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5V4z"/></svg>`;
+    }
+
+    // SVG Reusable Primitives
+    const svgCrosshair = (x, y, r = 14, color = '#ef4444') => `
+      <g transform="translate(${x},${y})">
+        <circle cx="0" cy="0" r="${r}" fill="none" stroke="${color}" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="3" fill="${color}"/>
+        <line x1="-${r+5}" y1="0" x2="-${r-4}" y2="0" stroke="${color}" stroke-width="2.5"/>
+        <line x1="${r-4}" y1="0" x2="${r+5}" y2="0" stroke="${color}" stroke-width="2.5"/>
+        <line x1="0" y1="-${r+5}" x2="0" y2="-${r-4}" stroke="${color}" stroke-width="2.5"/>
+        <line x1="0" y1="${r-4}" x2="0" y2="${r+5}" stroke="${color}" stroke-width="2.5"/>
+      </g>`;
+
+    const svgSkull = (x, y, s = 1) => `
+      <g transform="translate(${x},${y}) scale(${s})">
+        <circle cx="0" cy="-3" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <rect x="-6" y="4" width="12" height="6" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>
+        <circle cx="-3.5" cy="-3" r="2.2" fill="#0f172a"/>
+        <circle cx="3.5" cy="-3" r="2.2" fill="#0f172a"/>
+        <line x1="-2" y1="6" x2="-2" y2="10" stroke="#0f172a" stroke-width="1.5"/>
+        <line x1="2" y1="6" x2="2" y2="10" stroke="#0f172a" stroke-width="1.5"/>
+      </g>`;
+
+    const svgStamp = (x, y, text, color = '#ef4444', rot = -8) => `
+      <g transform="translate(${x},${y}) rotate(${rot})">
+        <rect x="-56" y="-18" width="112" height="36" rx="6" fill="rgba(10,14,23,0.85)" stroke="${color}" stroke-width="3"/>
+        <text x="0" y="7" text-anchor="middle" fill="${color}" font-size="16" font-weight="900" font-family="Noto Sans KR, sans-serif">${text}</text>
+      </g>`;
+
+    const svgBubble = (x, y, text, bg = '#ffffff', fg = '#0f172a', w = 128) => `
+      <g transform="translate(${x},${y})">
+        <rect x="${-w/2}" y="-18" width="${w}" height="32" rx="12" fill="${bg}" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="-8,14 4,14 -4,24" fill="${bg}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <text x="0" y="3" text-anchor="middle" fill="${fg}" font-size="13" font-weight="900" font-family="Noto Sans KR, sans-serif">${text}</text>
+      </g>`;
+
+    const svgHeroUnit = (x, y, bodyColor, label = '', size = 24) => `
+      <g transform="translate(${x},${y})">
+        <circle cx="0" cy="0" r="${size}" fill="${bodyColor}" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="0" cy="0" r="${size - 5}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+        <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-size="${size > 20 ? 15 : 11}" font-weight="900" font-family="Noto Sans KR, sans-serif">${label}</text>
+      </g>`;
+
+    function getScenarioSVG(item) {
+      const rc = roleColors(item.role);
+      const id = Number(item.id);
+      let scene = '';
+
+      switch (id) {
+        // ==================== 탱커 1~19 ====================
+        case 1: // 무지성으로 돌진만 박는 라인
+          scene = `
+            <path d="M25 145 L140 120 L130 165 Z" fill="#f97316" opacity="0.85"/>
+            <path d="M45 142 L115 130 L110 155 Z" fill="#fde047"/>
+            <line x1="20" y1="95" x2="150" y2="95" stroke="#fb923c" stroke-width="3" stroke-dasharray="12 6"/>
+            <line x1="10" y1="180" x2="140" y2="180" stroke="#fb923c" stroke-width="3" stroke-dasharray="10 6"/>
+            ${svgHeroUnit(155, 138, '#38bdf8', '라인', 30)}
+            ${svgCrosshair(265, 70, 14)}${svgCrosshair(330, 88, 14)}${svgCrosshair(295, 135, 16)}${svgCrosshair(345, 165, 14)}${svgCrosshair(265, 195, 14)}
+            ${svgStamp(295, 42, '1 vs 5 돌진!', '#f97316', 5)}
+          `;
+          break;
+        case 2: // 방벽만 드는 라인
+          scene = `
+            <path d="M210 45 L285 60 L285 205 L210 220 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="5"/>
+            <line x1="248" y1="52" x2="248" y2="212" stroke="rgba(186,230,253,0.45)" stroke-width="2"/>
+            ${svgHeroUnit(145, 145, '#38bdf8', '라인', 28)}
+            <rect x="85" y="125" width="12" height="58" rx="3" fill="#64748b" transform="rotate(-25 90 155)"/>
+            <rect x="68" y="110" width="38" height="22" rx="4" fill="#94a3b8" transform="rotate(-25 85 120)"/>
+            <text x="155" y="88" fill="#bae6fd" font-size="22" font-weight="900">Zzz...</text>
+            ${svgBubble(295, 132, '방벽 1400/1400', '#0f172a', '#38bdf8', 118)}
+          `;
+          break;
+        case 3: // 망치만 휘두르는 라인
+          scene = `
+            <path d="M120 75 Q220 20 315 110" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+            <path d="M100 185 Q210 225 320 140" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+            ${svgHeroUnit(130, 140, '#38bdf8', '라인', 28)}
+            <line x1="155" y1="130" x2="285" y2="85" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+            <rect x="260" y="55" width="54" height="36" rx="6" fill="#f97316" stroke="#fff" stroke-width="2.5" transform="rotate(-18 287 73)"/>
+            <g transform="translate(70,65) rotate(-18)">
+              <rect x="-22" y="-18" width="44" height="36" rx="6" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>
+              <line x1="-18" y1="-14" x2="18" y2="14" stroke="#ef4444" stroke-width="3"/>
+              <text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">방벽 실종</text>
+            </g>
+            ${svgStamp(285, 185, '망치질만!', '#f97316', -6)}
+          `;
+          break;
+        case 4: // 각폭 각만 하루종일 보는 디바
+          scene = `
+            <path d="M95 165 Q200 20 345 145" fill="none" stroke="#f472b6" stroke-width="3.5" stroke-dasharray="8 6"/>
+            <path d="M95 165 A65 65 0 0 1 155 118" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="148" y="148" fill="#38bdf8" font-size="13" font-weight="900">47.5°</text>
+            ${svgHeroUnit(90, 175, '#ec4899', 'D.Va', 28)}
+            <g transform="translate(315,68)">
+              <circle cx="0" cy="0" r="24" fill="#1e293b" stroke="#facc15" stroke-width="3"/>
+              <line x1="0" y1="0" x2="0" y2="-14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+              <line x1="0" y1="0" x2="11" y2="6" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+              <text x="0" y="38" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">3분째 각 재는 중</text>
+            </g>
+            ${svgCrosshair(345, 145, 12, '#f472b6')}
+          `;
+          break;
+        case 5: // 라인 소전 같은 카운터 픽이 나와도 안 바꾸는 도미나
+          scene = `
+            ${svgHeroUnit(200, 145, '#38bdf8', '도미나', 32)}
+            <line x1="175" y1="145" x2="225" y2="145" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <g transform="translate(88,88)">
+              <rect x="-46" y="-22" width="92" height="44" rx="10" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2.5"/>
+              <text x="0" y="-2" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="900">적 라인하르트</text>
+              <text x="0" y="14" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">COUNTER!</text>
+            </g>
+            <g transform="translate(312,88)">
+              <rect x="-46" y="-22" width="92" height="44" rx="10" fill="rgba(239,68,68,0.22)" stroke="#ef4444" stroke-width="2.5"/>
+              <text x="0" y="-2" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="900">적 소전</text>
+              <text x="0" y="14" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">COUNTER!</text>
+            </g>
+            ${svgBubble(200, 62, '절대 안 바꿈!', '#ef4444', '#ffffff', 120)}
+          `;
+          break;
+        case 6: // 지가 깊숙이 가놓고 힐러 탓하는 둠피
+          scene = `
+            <rect x="135" y="45" width="16" height="170" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="175" y="45" width="16" height="170" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="215" y="45" width="16" height="170" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+            ${svgHeroUnit(70, 150, '#22c55e', '힐러', 22)}
+            <text x="70" y="195" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">벽 3개 뒤</text>
+            ${svgHeroUnit(315, 145, '#f97316', '둠피', 28)}
+            ${svgCrosshair(285, 110, 11)}${svgCrosshair(350, 115, 11)}${svgCrosshair(345, 185, 11)}
+            ${svgBubble(305, 62, '힐 뭐함?!', '#ef4444', '#ffffff', 110)}
+          `;
+          break;
+        case 7: // 뒷라인 어그로 끌고 있다고 우기는 레킹볼
+          scene = `
+            <rect x="295" y="85" width="24" height="95" rx="6" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="307" cy="135" rx="62" ry="26" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="10 6"/>
+            ${svgHeroUnit(355, 130, '#f59e0b', '볼', 20)}
+            ${svgBubble(295, 52, '어그로 끄는 중!', '#f59e0b', '#0f172a', 132)}
+            <g transform="translate(45,105)">
+              <text x="55" y="-12" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="800">본대 상황</text>
+              ${svgSkull(20, 20, 1.1)}${svgSkull(55, 20, 1.1)}${svgSkull(90, 20, 1.1)}${svgSkull(55, 58, 1.1)}
+            </g>
+          `;
+          break;
+        case 8: // 그랩 못 끄는 로드호그
+          scene = `
+            ${svgHeroUnit(80, 150, '#f59e0b', '호그', 28)}
+            <path d="M108 145 Q200 110 315 80" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="9 5"/>
+            <path d="M312 72 L332 76 L320 94" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+            ${svgHeroUnit(275, 175, '#ef4444', '적', 22)}
+            <text x="275" y="215" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">가만히 서 있음</text>
+            ${svgStamp(290, 50, 'MISS!', '#ef4444', 12)}
+          `;
+          break;
+        case 9: // 하루종일 힐밴 맞는 로드호그
+          scene = `
+            <circle cx="200" cy="135" r="76" fill="rgba(168,85,247,0.22)" stroke="#a855f7" stroke-width="3" stroke-dasharray="8 5"/>
+            ${svgHeroUnit(200, 140, '#a855f7', '호그', 36)}
+            <g transform="translate(200,140)">
+              <line x1="-26" y1="-26" x2="26" y2="26" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/>
+              <line x1="26" y1="-26" x2="-26" y2="26" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            ${svgStamp(200, 52, '힐밴 (ANTI-HEAL)', '#c084fc', -4)}
+            <text x="200" y="226" text-anchor="middle" fill="#d8b4fe" font-size="13" font-weight="900">숨돌리기 불가 100%</text>
+          `;
+          break;
+        case 10: // 상대 디바 궁 그랩으로 끌어오는 로드호그
+          scene = `
+            ${svgHeroUnit(115, 160, '#f59e0b', '호그', 26)}
+            <line x1="142" y1="150" x2="255" y2="115" stroke="#cbd5e1" stroke-width="5" stroke-dasharray="8 4"/>
+            <g transform="translate(278,108)">
+              <circle cx="0" cy="0" r="36" fill="rgba(239,68,68,0.25)" stroke="#ef4444" stroke-width="3"/>
+              <polygon points="0,-24 22,16 -22,16" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+              <text x="0" y="10" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">!</text>
+              <text x="0" y="50" text-anchor="middle" fill="#f472b6" font-size="13" font-weight="900">디바 자폭!</text>
+            </g>
+            ${svgHeroUnit(45, 120, '#38bdf8', '아군', 16)}${svgHeroUnit(45, 175, '#22c55e', '아군', 16)}
+            ${svgBubble(115, 72, '배달 왔습니다!', '#ef4444', '#ffffff', 124)}
+          `;
+          break;
+        case 11: // 방벽 회수 안 하는 시그마
+          scene = `
+            ${svgHeroUnit(95, 145, '#38bdf8', '시그마', 28)}
+            <circle cx="65" cy="95" r="9" fill="#60a5fa"/><circle cx="125" cy="95" r="9" fill="#60a5fa"/>
+            <g transform="translate(305,130)">
+              <polygon points="-28,-55 28,-45 28,45 -28,55" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4"/>
+              <polyline points="-10,-35 8,-10 -8,12 12,35" fill="none" stroke="#ef4444" stroke-width="3.5"/>
+            </g>
+            ${svgStamp(305, 52, '0/700 깨짐', '#ef4444', 6)}
+            <text x="200" y="220" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="800">우클릭 회수 버튼 실종</text>
+          `;
+          break;
+        case 12: // 무지성 돌진하는 마우가
+          scene = `
+            <path d="M30 100 L155 125 L30 175 Z" fill="#ef4444" opacity="0.7"/>
+            <path d="M55 118 L145 135 L55 158 Z" fill="#facc15" opacity="0.9"/>
+            ${svgHeroUnit(165, 138, '#ef4444', '마우가', 30)}
+            ${svgCrosshair(285, 75, 14)}${svgCrosshair(335, 105, 14)}${svgCrosshair(295, 145, 15)}${svgCrosshair(345, 175, 14)}${svgCrosshair(275, 200, 14)}
+            ${svgBubble(175, 58, '하하하 돌진!', '#f97316', '#0f172a', 118)}
+          `;
+          break;
+        case 13: // 방벽 쿨인데 적진 한 가운데 뛰는 윈스턴
+          scene = `
+            <path d="M75 65 Q165 20 225 145" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="8 5"/>
+            ${svgHeroUnit(230, 155, '#38bdf8', '윈스턴', 28)}
+            ${svgCrosshair(175, 165, 12)}${svgCrosshair(285, 165, 12)}${svgCrosshair(230, 210, 12)}
+            ${svgStamp(205, 55, '방벽 쿨타임 8초', '#ef4444', -3)}
+          `;
+          break;
+        case 14: // 원시의 분노로 상대 다 살려주는 윈스턴
+          scene = `
+            ${svgHeroUnit(105, 145, '#dc2626', '분노', 30)}
+            <path d="M142 135 Q215 70 288 125" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="7 5"/>
+            ${svgHeroUnit(298, 132, '#ef4444', '1HP', 20)}
+            <g transform="translate(345,165)">
+              <rect x="-18" y="-18" width="36" height="36" rx="8" fill="#16a34a" stroke="#fff" stroke-width="2"/>
+              <rect x="-4" y="-12" width="8" height="24" fill="#fff"/>
+              <rect x="-12" y="-4" width="24" height="8" fill="#fff"/>
+            </g>
+            ${svgBubble(205, 55, '적군 안전 배달 완료!', '#22c55e', '#0f172a', 156)}
+          `;
+          break;
+        case 15: // 점프팩 날아가면서 방벽 이상한 데 까는 윈스턴
+          scene = `
+            <circle cx="155" cy="78" r="46" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7 4"/>
+            <text x="155" y="83" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="900">허공 방벽</text>
+            <path d="M155 124 Q245 140 310 190" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>
+            ${svgHeroUnit(315, 195, '#38bdf8', '윈스턴', 24)}
+            ${svgCrosshair(315, 195, 34, '#ef4444')}
+          `;
+          break;
+        case 16: // 궁각이라며 갑자기 1 대 5 궁쓰는 오리사
+          scene = `
+            <circle cx="200" cy="140" r="68" fill="rgba(34,197,94,0.16)" stroke="#22c55e" stroke-width="4" stroke-dasharray="10 5"/>
+            ${svgHeroUnit(200, 140, '#22c55e', '오리사', 28)}
+            ${svgCrosshair(115, 85, 13)}${svgCrosshair(285, 85, 13)}${svgCrosshair(105, 175, 13)}${svgCrosshair(295, 175, 13)}${svgCrosshair(200, 218, 13)}
+            ${svgStamp(200, 44, '1 vs 5 대지의 창', '#f97316', 0)}
+          `;
+          break;
+        case 17: // 방벽 2개 한 번에 다 쓰는 자리야
+          scene = `
+            <circle cx="200" cy="140" r="48" fill="rgba(236,72,153,0.25)" stroke="#ec4899" stroke-width="4"/>
+            <circle cx="200" cy="140" r="62" fill="none" stroke="#f472b6" stroke-width="3" stroke-dasharray="8 5"/>
+            ${svgHeroUnit(200, 140, '#ec4899', '자리야', 26)}
+            ${svgStamp(200, 46, '방벽 2/2 → 0', '#f472b6', -4)}
+            <text x="200" y="226" text-anchor="middle" fill="#fda4af" font-size="13" font-weight="900">교전 시작 전 쿨타임 0개</text>
+          `;
+          break;
+        case 18: // 아군 용검에 주방 안 주는 자리야
+          scene = `
+            <circle cx="105" cy="145" r="42" fill="rgba(236,72,153,0.28)" stroke="#ec4899" stroke-width="4"/>
+            ${svgHeroUnit(105, 145, '#ec4899', '자리야', 24)}
+            ${svgHeroUnit(295, 150, '#22c55e', '용검', 26)}
+            <line x1="315" y1="130" x2="355" y2="85" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/>
+            ${svgCrosshair(295, 150, 36, '#ef4444')}
+            ${svgBubble(295, 65, '주방 좀!!', '#22c55e', '#0f172a', 100)}
+            ${svgBubble(105, 65, '내 거임', '#ec4899', '#ffffff', 84)}
+          `;
+          break;
+        case 19: // 버프되기 전 정커퀸
+          scene = `
+            ${svgHeroUnit(200, 145, '#38bdf8', '정커퀸', 30)}
+            <path d="M105 85 L105 165 M92 150 L105 168 L118 150" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M295 85 L295 165 M282 150 L295 168 L308 150" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            ${svgStamp(200, 52, 'NERF / 최약체', '#ef4444', -5)}
+            <text x="200" y="218" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="800">지휘의 외침 체력 증발...</text>
+          `;
+          break;
+
+        // ==================== 딜러 20~39 ====================
+        case 20: // 현 시점 파르시 강요하는 파라
+          scene = `
+            ${svgHeroUnit(125, 95, '#3b82f6', '파라', 26)}
+            <polygon points="155,88 195,70 195,112 155,98" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+            ${svgBubble(280, 72, '메르시 해주세요!!', '#facc15', '#0f172a', 142)}
+            ${svgHeroUnit(285, 178, '#22c55e', '힐러', 24)}
+            <text x="285" y="220" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="800">피곤함 MAX</text>
+          `;
+          break;
+        case 21: // 뽕받고 용검 0킬하는 겐지
+          scene = `
+            <circle cx="155" cy="145" r="46" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="3.5"/>
+            ${svgHeroUnit(155, 145, '#22c55e', '뽕겐지', 28)}
+            <path d="M185 110 Q255 65 295 155" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+            ${svgStamp(285, 145, '0 KILL', '#ef4444', -12)}
+            <text x="200" y="224" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="900">류진노 켄오... 0킬</text>
+          `;
+          break;
+        case 22: // 진입용 선질풍 쓰는 겐지(궁 없음)
+          scene = `
+            <line x1="45" y1="145" x2="215" y2="145" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
+            ${svgHeroUnit(235, 145, '#22c55e', '겐지', 26)}
+            ${svgCrosshair(295, 95, 13)}${svgCrosshair(335, 145, 13)}${svgCrosshair(295, 195, 13)}
+            ${svgStamp(150, 58, '궁 23% / 탈출기 0', '#ef4444', -4)}
+          `;
+          break;
+        case 23: // 원거리 포킹 겐지
+          scene = `
+            ${svgHeroUnit(70, 150, '#22c55e', '겐지', 24)}
+            <line x1="100" y1="145" x2="310" y2="145" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <text x="155" y="135" fill="#e2e8f0" font-size="16" font-weight="900">✦</text>
+            <text x="215" y="135" fill="#e2e8f0" font-size="16" font-weight="900">✦</text>
+            <text x="275" y="135" fill="#e2e8f0" font-size="16" font-weight="900">✦</text>
+            ${svgHeroUnit(335, 150, '#ef4444', '적', 22)}
+            ${svgStamp(200, 62, '50m 표창 포킹 (-1)', '#38bdf8', 0)}
+          `;
+          break;
+        case 24: // 허공에 죽음의 꽃 쓰는 0킬 리퍼
+          scene = `
+            <ellipse cx="200" cy="145" rx="72" ry="30" fill="rgba(225,29,72,0.2)" stroke="#e11d48" stroke-width="4" stroke-dasharray="12 6"/>
+            ${svgHeroUnit(200, 145, '#be123c', '리퍼', 28)}
+            ${svgBubble(135, 62, '죽어! 죽어!', '#be123c', '#ffffff', 110)}
+            ${svgStamp(295, 72, '주변 적 0명', '#ef4444', 8)}
+          `;
+          break;
+        case 25: // 대박궁만 노리는 리퍼
+          scene = `
+            <rect x="35" y="120" width="165" height="20" rx="4" fill="#475569"/>
+            ${svgHeroUnit(115, 92, '#9f1239', '리퍼', 26)}
+            <text x="265" y="100" fill="#cbd5e1" font-size="14" font-weight="900">🕸️ 거미줄 생성 중...</text>
+            ${svgBubble(275, 165, '5인궁 각 나올 때까지 대기', '#1e293b', '#facc15', 180)}
+          `;
+          break;
+        case 26: // 원거리 짤짤이 리퍼
+          scene = `
+            ${svgHeroUnit(75, 150, '#be123c', '리퍼', 26)}
+            <line x1="108" y1="145" x2="315" y2="115" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 6"/>
+            <line x1="108" y1="150" x2="315" y2="150" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 6"/>
+            <line x1="108" y1="155" x2="315" y2="185" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 6"/>
+            ${svgHeroUnit(335, 150, '#ef4444', '적', 22)}
+            ${svgStamp(205, 60, '저격 샷건 (-2)', '#f43f5e', -4)}
+          `;
+          break;
+        case 27: // 아군 기지 입구 빙벽으로 막는 메이
+          scene = `
+            <rect x="55" y="55" width="110" height="150" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
+            <rect x="148" y="45" width="52" height="170" rx="6" fill="rgba(56,189,248,0.75)" stroke="#bae6fd" stroke-width="3"/>
+            ${svgHeroUnit(100, 125, '#3b82f6', '아군', 18)}${svgHeroUnit(100, 175, '#22c55e', '아군', 18)}
+            ${svgHeroUnit(285, 150, '#0ea5e9', '메이', 26)}
+            ${svgBubble(285, 72, '죄송해요~ ㅎ', '#38bdf8', '#0f172a', 112)}
+          `;
+          break;
+        case 28: // 망치 등 궁극기 등 빙벽으로 막는 메이
+          scene = `
+            ${svgHeroUnit(85, 150, '#f97316', '라인', 26)}
+            <path d="M115 150 L185 110 L185 190 Z" fill="#facc15" opacity="0.8"/>
+            <rect x="190" y="50" width="46" height="165" rx="6" fill="rgba(56,189,248,0.8)" stroke="#e0f2fe" stroke-width="3"/>
+            ${svgHeroUnit(315, 150, '#ef4444', '적 5명', 28)}
+            ${svgStamp(215, 42, '아군 궁 차단!', '#38bdf8', 0)}
+          `;
+          break;
+        case 29: // 혼자 진입해 꼬라박는 벤데타
+          scene = `
+            <path d="M55 150 L215 140" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+            ${svgHeroUnit(235, 140, '#e11d48', '벤데타', 28)}
+            ${svgCrosshair(305, 85, 13)}${svgCrosshair(340, 140, 13)}${svgCrosshair(305, 195, 13)}
+            ${svgStamp(145, 58, '혼자 진입 → 1초 컷', '#ef4444', -5)}
+          `;
+          break;
+        case 30: // 궁 쓰고 포커싱 당해 죽는 0킬 솔저
+          scene = `
+            ${svgHeroUnit(200, 145, '#3b82f6', '솔저', 28)}
+            <line x1="45" y1="60" x2="180" y2="132" stroke="#ef4444" stroke-width="4"/>
+            <line x1="355" y1="60" x2="220" y2="132" stroke="#ef4444" stroke-width="4"/>
+            <line x1="55" y1="220" x2="180" y2="158" stroke="#ef4444" stroke-width="4"/>
+            <line x1="345" y1="220" x2="220" y2="158" stroke="#ef4444" stroke-width="4"/>
+            ${svgBubble(200, 52, '목표를 포착... 윽!', '#ef4444', '#ffffff', 148)}
+            ${svgStamp(200, 208, '0 KILL 폭사', '#facc15', 0)}
+          `;
+          break;
+        case 31: // 시작 직후 1m 포탈 쓰는 시메트라
+          scene = `
+            <ellipse cx="145" cy="145" rx="22" ry="52" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="4"/>
+            <ellipse cx="255" cy="145" rx="22" ry="52" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="4"/>
+            <line x1="168" y1="145" x2="232" y2="145" stroke="#facc15" stroke-width="4"/>
+            <polygon points="168,145 178,138 178,152" fill="#facc15"/>
+            <polygon points="232,145 222,138 222,152" fill="#facc15"/>
+            ${svgStamp(200, 56, '거리: 1m', '#38bdf8', 0)}
+          `;
+          break;
+        case 32: // 밥 낙사 시키는 애쉬
+          scene = `
+            <rect x="20" y="145" width="185" height="90" fill="#334155" stroke="#64748b" stroke-width="3"/>
+            <path d="M165 115 Q255 100 295 195" fill="none" stroke="#f97316" stroke-width="4" stroke-dasharray="7 5"/>
+            ${svgHeroUnit(295, 195, '#f59e0b', 'B.O.B', 26)}
+            ${svgStamp(285, 65, 'B.O.B. 낙사!', '#ef4444', 10)}
+          `;
+          break;
+        case 33: // 계속 감감무소식인 위도우메이커
+          scene = `
+            ${svgHeroUnit(105, 145, '#9333ea', '위도우', 28)}
+            <rect x="200" y="65" width="165" height="120" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+            <text x="282" y="102" text-anchor="middle" fill="#64748b" font-size="13" font-weight="800">[ KILL FEED ]</text>
+            <text x="282" y="138" text-anchor="middle" fill="#c084fc" font-size="16" font-weight="900">킬로그 없음...</text>
+            <text x="282" y="164" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700">귀뚜라미 소리만</text>
+          `;
+          break;
+        case 34: // 타이어 궁 자꾸 깨지는 정크랫
+          scene = `
+            <circle cx="200" cy="145" r="44" fill="none" stroke="#f97316" stroke-width="10" stroke-dasharray="14 8"/>
+            <polygon points="200,85 218,125 262,120 228,150 250,192 200,168 150,192 172,150 138,120 182,125" fill="#facc15" stroke="#ef4444" stroke-width="3"/>
+            ${svgStamp(200, 50, '타이어 파괴됨!', '#ef4444', -6)}
+          `;
+          break;
+        case 35: // 포탑 깔고 망치질만 하는 토르비욘
+          scene = `
+            ${svgHeroUnit(130, 155, '#f97316', '토르', 26)}
+            <line x1="158" y1="145" x2="215" y2="115" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+            <rect x="208" y="102" width="24" height="16" rx="3" fill="#94a3b8"/>
+            <rect x="235" y="130" width="54" height="44" rx="8" fill="#ef4444" stroke="#fff" stroke-width="2.5"/>
+            <text x="262" y="157" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">포탑</text>
+            <text x="255" y="95" fill="#f472b6" font-size="20">♥ ✨ ♥</text>
+            ${svgStamp(200, 48, '총은 장식', '#f97316', 0)}
+          `;
+          break;
+        case 36: // 자탄 맛깔나게 썼는데 궁 이상한 데 쓰는 한조
+          scene = `
+            <circle cx="105" cy="155" r="46" fill="rgba(168,85,247,0.3)" stroke="#a855f7" stroke-width="4"/>
+            <text x="105" y="160" text-anchor="middle" fill="#e9d5ff" font-size="14" font-weight="900">자탄 5인!</text>
+            <path d="M185 185 Q275 135 365 45" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" opacity="0.8"/>
+            <path d="M195 195 Q285 145 375 55" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/>
+            ${svgStamp(285, 175, '용은 딴 데로...', '#38bdf8', -6)}
+          `;
+          break;
+        case 37: // 난사만 쓰는 캐서디
+          scene = `
+            ${svgHeroUnit(85, 145, '#dc2626', '캐서디', 26)}
+            <line x1="120" y1="145" x2="320" y2="55" stroke="#f97316" stroke-width="3.5" stroke-dasharray="8 4"/>
+            <line x1="120" y1="145" x2="335" y2="95" stroke="#f97316" stroke-width="3.5" stroke-dasharray="8 4"/>
+            <line x1="120" y1="145" x2="340" y2="145" stroke="#f97316" stroke-width="3.5" stroke-dasharray="8 4"/>
+            <line x1="120" y1="145" x2="335" y2="195" stroke="#f97316" stroke-width="3.5" stroke-dasharray="8 4"/>
+            <line x1="120" y1="145" x2="320" y2="230" stroke="#f97316" stroke-width="3.5" stroke-dasharray="8 4"/>
+            ${svgStamp(265, 65, '우클릭 난사!', '#f97316', 8)}
+          `;
+          break;
+        case 38: // 맨날 뒤돌아서 석양 대박만 보는 캐서디(정작 0킬)
+          scene = `
+            <circle cx="200" cy="145" r="76" fill="rgba(249,115,22,0.22)" stroke="#f97316" stroke-width="3"/>
+            ${svgHeroUnit(200, 145, '#ea580c', '캐서디', 28)}
+            ${svgBubble(200, 52, '석양이 진다...', '#f97316', '#0f172a', 124)}
+            ${svgStamp(295, 185, '0 KILL', '#ef4444', -10)}
+          `;
+          break;
+        case 39: // 탱커위주로 공격하는 정면 트레이서
+          scene = `
+            ${svgHeroUnit(105, 150, '#f59e0b', '트레', 22)}
+            <line x1="132" y1="145" x2="225" y2="145" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4"/>
+            <rect x="235" y="75" width="95" height="135" rx="14" fill="#1e3a8a" stroke="#38bdf8" stroke-width="4"/>
+            <text x="282" y="148" text-anchor="middle" fill="#bae6fd" font-size="16" font-weight="900">적 탱커</text>
+            ${svgStamp(195, 52, '정면 탱커딜', '#38bdf8', 0)}
+          `;
+          break;
+
+        // ==================== 힐러 40~64 ====================
+        case 40: // 궁 썼는데 갑자기 구원의 손길 쓰는 라이프위버(트롤)
+          scene = `
+            <circle cx="155" cy="145" r="38" fill="rgba(244,114,182,0.28)" stroke="#f472b6" stroke-width="4"/>
+            ${svgHeroUnit(155, 145, '#22c55e', '아군궁', 24)}
+            <path d="M195 145 L285 145" stroke="#f472b6" stroke-width="5" stroke-dasharray="8 4"/>
+            <polygon points="195,145 212,135 212,155" fill="#f472b6"/>
+            ${svgHeroUnit(315, 145, '#f472b6', '위버', 24)}
+            ${svgBubble(155, 62, '??? 왜 끌었어!!', '#ef4444', '#ffffff', 132)}
+          `;
+          break;
+        case 41: // 힐만 키는 루시우
+          scene = `
+            <circle cx="200" cy="145" r="68" fill="rgba(250,204,21,0.18)" stroke="#facc15" stroke-width="4"/>
+            ${svgHeroUnit(200, 145, '#eab308', '루시우', 28)}
+            ${svgStamp(200, 50, 'HEAL ONLY (이속 X)', '#facc15', 0)}
+            <text x="200" y="230" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="900">Shift 키 고장남</text>
+          `;
+          break;
+        case 42: // 이속만 키는 루시우
+          scene = `
+            <circle cx="200" cy="145" r="68" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="4"/>
+            ${svgHeroUnit(200, 145, '#16a34a', '루시우', 28)}
+            ${svgStamp(200, 50, 'SPEED ONLY (힐 X)', '#22c55e', 0)}
+            <text x="200" y="230" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">아군 딸피 방치</text>
+          `;
+          break;
+        case 43: // 힐만하는 메르시
+          scene = `
+            ${svgHeroUnit(95, 145, '#eab308', '메르시', 26)}
+            <line x1="124" y1="145" x2="265" y2="145" stroke="#fde047" stroke-width="8" stroke-linecap="round"/>
+            ${svgHeroUnit(298, 145, '#38bdf8', '100%', 28)}
+            ${svgStamp(200, 56, '풀피 탱커 힐 빨대', '#facc15', 0)}
+          `;
+          break;
+        case 44: // 공버프만 하는 메르시
+          scene = `
+            ${svgHeroUnit(95, 145, '#3b82f6', '메르시', 26)}
+            <line x1="124" y1="145" x2="265" y2="145" stroke="#60a5fa" stroke-width="8" stroke-linecap="round"/>
+            ${svgHeroUnit(298, 145, '#ef4444', '10HP', 28)}
+            ${svgStamp(200, 56, '딸피한테 공버프!', '#38bdf8', 0)}
+          `;
+          break;
+        case 45: // 상대 있는데 무지성 부활하는 메르시
+          scene = `
+            <circle cx="200" cy="145" r="48" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="3.5"/>
+            ${svgHeroUnit(200, 145, '#eab308', '부활', 26)}
+            ${svgCrosshair(110, 95, 13)}${svgCrosshair(290, 95, 13)}${svgCrosshair(110, 195, 13)}${svgCrosshair(290, 195, 13)}
+            ${svgStamp(200, 48, '적 5명 앞 무지성 부활', '#ef4444', 0)}
+          `;
+          break;
+        case 46: // 자꾸 돌아서 딜만 하는 모이라
+          scene = `
+            ${svgHeroUnit(115, 145, '#9333ea', '모이라', 26)}
+            <path d="M145 145 Q215 110 285 145" fill="none" stroke="#a855f7" stroke-width="7"/>
+            <circle cx="245" cy="90" r="18" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2.5"/>
+            ${svgHeroUnit(310, 145, '#ef4444', '적', 24)}
+            ${svgStamp(200, 48, '딜금 모이라 (힐 없음)', '#c084fc', -4)}
+          `;
+          break;
+        case 47: // 딜 0 힐만 하는 모이라
+          scene = `
+            ${svgHeroUnit(110, 145, '#eab308', '모이라', 26)}
+            <path d="M140 130 L275 95 L275 195 L140 160 Z" fill="rgba(250,204,21,0.32)"/>
+            ${svgStamp(265, 145, '딜량 0', '#facc15', 8)}
+            <text x="200" y="226" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="900">힐 게이지 바닥남</text>
+          `;
+          break;
+        case 48: // 상대 뭐 나올지 모르는데 선픽하는 미즈키
+          scene = `
+            ${svgHeroUnit(110, 145, '#22c55e', '미즈키', 28)}
+            ${svgStamp(110, 62, '선픽 확정!', '#f97316', -8)}
+            <g transform="translate(220,95)">
+              <rect x="0" y="0" width="140" height="100" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+              <text x="70" y="38" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="800">상대 조합</text>
+              <text x="70" y="75" text-anchor="middle" fill="#f43f5e" font-size="26" font-weight="900">? ? ? ? ?</text>
+            </g>
+          `;
+          break;
+        case 49: // 별 거 아닌데 불사장치 까는 바티스트
+          scene = `
+            <circle cx="200" cy="145" r="56" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="8 4"/>
+            <circle cx="200" cy="82" r="14" fill="#facc15" stroke="#fff" stroke-width="2.5"/>
+            ${svgHeroUnit(200, 155, '#22c55e', '아군', 24)}
+            ${svgStamp(200, 44, '195 / 200 HP 불사!', '#38bdf8', 0)}
+          `;
+          break;
+        case 50: // 라인인줄 알고 돌격하는 브리기테
+          scene = `
+            <circle cx="145" cy="145" r="58" fill="none" stroke="#f97316" stroke-width="3" stroke-dasharray="6 4" opacity="0.7"/>
+            <text x="145" y="75" text-anchor="middle" fill="#fdba74" font-size="12" font-weight="900">본인 상상: 라인하르트</text>
+            ${svgHeroUnit(145, 145, '#f59e0b', '브리기테', 26)}
+            ${svgCrosshair(295, 95, 13)}${svgCrosshair(335, 145, 13)}${svgCrosshair(295, 195, 13)}
+          `;
+          break;
+        case 51: // 수리팩만 주는 브리기테
+          scene = `
+            ${svgHeroUnit(85, 150, '#f59e0b', '브리기테', 24)}
+            <rect x="175" y="132" width="32" height="24" rx="5" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+            <text x="191" y="149" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">+</text>
+            <line x1="115" y1="145" x2="295" y2="145" stroke="#fde047" stroke-width="3" stroke-dasharray="6 5"/>
+            ${svgHeroUnit(320, 150, '#38bdf8', '아군', 22)}
+            ${svgStamp(200, 56, '격려 0% / 후방 대기', '#facc15', 0)}
+          `;
+          break;
+        case 52: // 힐 안하고 암살각만 보는 솜브라
+          scene = `
+            ${svgHeroUnit(295, 140, '#9333ea', '솜브라', 26)}
+            ${svgSkull(295, 82, 1.1)}
+            <text x="295" y="195" text-anchor="middle" fill="#d8b4fe" font-size="12" font-weight="800">적 뒷라인 암살 중</text>
+            ${svgHeroUnit(85, 145, '#ef4444', '딸피', 24)}
+            ${svgBubble(85, 72, '힐 좀 줘!!', '#ef4444', '#ffffff', 96)}
+          `;
+          break;
+        case 53: // 나노 타이밍 이상하게 쓰는 아나
+          scene = `
+            ${svgHeroUnit(95, 145, '#3b82f6', '아나', 24)}
+            <line x1="125" y1="145" x2="255" y2="145" stroke="#38bdf8" stroke-width="6" stroke-dasharray="8 4"/>
+            <circle cx="290" cy="145" r="36" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="4"/>
+            ${svgHeroUnit(290, 145, '#22c55e', '아군', 22)}
+            ${svgStamp(200, 54, '이미 한타 끝남', '#38bdf8', -4)}
+          `;
+          break;
+        case 54: // 탱커한테만 나노 쓰는 아나
+          scene = `
+            ${svgHeroUnit(85, 145, '#3b82f6', '아나', 24)}
+            <line x1="112" y1="138" x2="255" y2="105" stroke="#38bdf8" stroke-width="6"/>
+            ${svgHeroUnit(290, 100, '#38bdf8', '탱커', 26)}
+            ${svgHeroUnit(290, 188, '#22c55e', '용검', 22)}
+            ${svgBubble(195, 195, '나 용검인데...ㅠ', '#1e293b', '#86efac', 124)}
+          `;
+          break;
+        case 55: // 자힐용 수류탄만 쓰는 아나
+          scene = `
+            <circle cx="200" cy="175" r="46" fill="rgba(250,204,21,0.28)" stroke="#facc15" stroke-width="3.5"/>
+            ${svgHeroUnit(200, 130, '#3b82f6', '아나', 26)}
+            <path d="M200 158 L200 192" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+            ${svgStamp(200, 50, '185/200 HP 자힐!', '#facc15', 0)}
+          `;
+          break;
+        case 56: // 안 땡기고 뒤에만 있다가 나노 못 주는 아나
+          scene = `
+            ${svgHeroUnit(75, 155, '#3b82f6', '아나', 24)}
+            <rect x="175" y="65" width="22" height="150" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+            ${svgHeroUnit(315, 155, '#ef4444', '탱커', 24)}
+            ${svgSkull(315, 102, 1.1)}
+            ${svgStamp(195, 48, '시야 밖 / 거리 초과', '#ef4444', 0)}
+          `;
+          break;
+        case 57: // 하루종일 운반만 하다가 힐량 낮은 냥이
+          scene = `
+            ${svgHeroUnit(165, 95, '#f59e0b', '냥이', 24)}
+            <line x1="165" y1="120" x2="165" y2="150" stroke="#cbd5e1" stroke-width="3"/>
+            ${svgHeroUnit(165, 175, '#38bdf8', '운반', 20)}
+            <path d="M75 95 Q165 40 285 95" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 5"/>
+            ${svgStamp(300, 155, '힐량 1,200', '#ef4444', 6)}
+          `;
+          break;
+        case 58: // 장난친다고 낙사시키는 냥이
+          scene = `
+            <rect x="20" y="155" width="165" height="80" fill="#334155" stroke="#64748b" stroke-width="3"/>
+            ${svgHeroUnit(245, 90, '#f59e0b', '냥이', 24)}
+            <line x1="245" y1="118" x2="245" y2="165" stroke="#ef4444" stroke-width="3" stroke-dasharray="5 4"/>
+            ${svgHeroUnit(245, 195, '#38bdf8', '아군', 20)}
+            ${svgBubble(115, 78, '장난이야~ ㅋ', '#f59e0b', '#0f172a', 110)}
+          `;
+          break;
+        case 59: // 힐만 하는 젠야타
+          scene = `
+            ${svgHeroUnit(115, 145, '#eab308', '젠야타', 26)}
+            <circle cx="230" cy="145" r="22" fill="#facc15" stroke="#fff" stroke-width="3"/>
+            <text x="230" y="150" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">조화</text>
+            ${svgStamp(265, 58, '부조화·딜량 0', '#facc15', 5)}
+          `;
+          break;
+        case 60: // 딜만 하는 젠야타
+          scene = `
+            ${svgHeroUnit(95, 145, '#f97316', '딜야타', 26)}
+            <circle cx="165" cy="145" r="10" fill="#ef4444"/>
+            <circle cx="200" cy="145" r="10" fill="#ef4444"/>
+            <circle cx="235" cy="145" r="10" fill="#ef4444"/>
+            <circle cx="270" cy="145" r="10" fill="#ef4444"/>
+            <circle cx="305" cy="145" r="10" fill="#ef4444"/>
+            ${svgStamp(215, 58, '우클릭 저격수 (힐 X)', '#ef4444', -4)}
+          `;
+          break;
+        case 61: // 무리하게 순보 타서 같이 죽는 키리코
+          scene = `
+            <path d="M70 145 L210 145" stroke="#38bdf8" stroke-width="6" stroke-dasharray="8 4"/>
+            <circle cx="255" cy="145" r="56" fill="rgba(239,68,68,0.28)" stroke="#ef4444" stroke-width="4"/>
+            ${svgHeroUnit(232, 145, '#22c55e', '키리코', 22)}
+            ${svgHeroUnit(278, 145, '#38bdf8', '아군', 22)}
+            ${svgStamp(200, 48, '1+1 세트 사망', '#ef4444', 0)}
+          `;
+          break;
+        case 62: // 추모방울 키리코
+          scene = `
+            ${svgHeroUnit(95, 145, '#22c55e', '키리코', 24)}
+            <circle cx="265" cy="145" r="58" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="3.5"/>
+            ${svgSkull(235, 130, 1.1)}${svgSkull(295, 130, 1.1)}${svgSkull(235, 170, 1.1)}${svgSkull(295, 170, 1.1)}
+            ${svgStamp(265, 50, '추모방울 딩동~', '#facc15', 4)}
+          `;
+          break;
+        case 63: // 1M 여우길 까는 키리코
+          scene = `
+            ${svgHeroUnit(95, 155, '#22c55e', '키리코', 24)}
+            <path d="M135 120 L195 120 M145 120 L145 185 M185 120 L185 185" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            <rect x="210" y="55" width="48" height="165" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="3"/>
+            <text x="234" y="142" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="900">벽</text>
+            ${svgStamp(200, 44, '1m 여우길', '#38bdf8', 0)}
+          `;
+          break;
+        case 64: // 하루종일 사이드만 도는 딜리코
+          scene = `
+            ${svgHeroUnit(300, 145, '#f43f5e', '딜리코', 26)}
+            <polygon points="240,145 268,136 268,154" fill="#38bdf8"/>
+            <polygon points="190,145 218,136 218,154" fill="#38bdf8"/>
+            <text x="95" y="145" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="800">본대 (힐 없음)</text>
+            ${svgStamp(220, 56, '사이드 쿠나이 암살', '#f43f5e', -4)}
+          `;
+          break;
+
+        // ==================== CUSTOM FALLBACK ====================
+        default:
+          scene = `
+            <circle cx="200" cy="130" r="62" fill="${rc.main}" opacity="0.16" stroke="${rc.main}" stroke-width="3" stroke-dasharray="8 5"/>
+            ${svgHeroUnit(200, 130, rc.main, escHTML((item.hero || 'OW').slice(0, 4)), 34)}
+            ${svgStamp(200, 48, escHTML(item.role || '커스텀'), rc.main, 0)}
+            <text x="200" y="218" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="800">CUSTOM SCENARIO</text>
+          `;
+      }
+
+      return `
+        <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block select-none">
+          <defs>
+            <radialGradient id="bg_${id}" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stop-color="${rc.dark}"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </radialGradient>
+            <pattern id="grid_${id}" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.07)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="400" height="250" fill="url(#bg_${id})"/>
+          <rect width="400" height="250" fill="url(#grid_${id})"/>
+          <rect x="8" y="8" width="384" height="234" rx="14" fill="none" stroke="${rc.main}" stroke-opacity="0.28" stroke-width="1.5"/>
+          ${scene}
+        </svg>
+      `;
+    }
+
+    function renderItemVisual(item) {
+      const rc = roleColors(item.role);
+      const fallbackSvg = getScenarioSVG(item);
+
+      if (item.customImage) {
+        return `
+          <img src="${escHTML(item.customImage)}" alt="${escHTML(item.title)}" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <div style="display:none" class="w-full h-full">${fallbackSvg}</div>
+        `;
+      }
+
+      const portraitUrl = getDefaultHeroImage(item.hero);
+      if (portraitUrl) {
+        return `
+          <div class="relative w-full h-full flex items-center justify-center overflow-hidden" style="background: radial-gradient(circle at 50% 45%, ${rc.dark} 0%, #090d16 100%);">
+            <img src="${escHTML(portraitUrl)}" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-125 pointer-events-none select-none" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#090d16]/70 via-transparent to-[#090d16]/25 pointer-events-none"></div>
+            <img src="${escHTML(portraitUrl)}" alt="${escHTML(item.hero)}" referrerpolicy="no-referrer" class="relative z-10 h-full w-auto max-w-full object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.65)] select-none" onerror="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='block';" />
+          </div>
+          <div style="display:none" class="w-full h-full">${fallbackSvg}</div>
+        `;
+      }
+
+      return fallbackSvg;
+    }
+
+    // =========================================================================
+    // 6. GAME ENGINE (WINNER-STAYS & TOURNAMENT + UNDO)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getFilteredPool() {
+      const activeItems = state.items.filter(x => x.active);
+      if (state.roleFilter === 'all' || state.roleFilter === 'custom') return activeItems;
+      return activeItems.filter(x => x.role === state.roleFilter);
+    }
+
+    function startGame() {
+      const pool = getFilteredPool();
+      if (pool.length < 2) {
+        showToast('최소 2개 이상의 활성화된 항목이 필요합니다!');
+        return;
+      }
+
+      const ordered = state.orderMode === 'random' ? shuffleArray(pool) : [...pool];
+      const stats = {};
+      ordered.forEach(item => {
+        stats[item.id] = { id: item.id, wins: 0, maxStreak: 0, currentStreak: 0 };
+      });
+
+      if (state.mode === 'winner-stays') {
+        state.game = {
+          mode: 'winner-stays',
+          total: ordered.length,
+          totalMatches: ordered.length - 1,
+          matchIndex: 1,
+          champion: ordered[0],
+          challenger: ordered[1],
+          queue: ordered.slice(2),
+          champStreak: 0,
+          stats,
+          history: [],
+          undoStack: [],
+          winner: null,
+          lastAnimSide: 'both',
+        };
+      } else {
+        // Tournament mode
+        state.game = {
+          mode: 'tournament',
+          total: ordered.length,
+          roundItems: ordered,
+          nextRound: [],
+          pairIndex: 0,
+          matchIndex: 1,
+          totalMatches: ordered.length - 1,
+          stats,
+          history: [],
+          undoStack: [],
+          winner: null,
+          lastAnimSide: 'both',
+        };
+      }
+
+      state.screen = 'game';
+      clearKillfeed();
+      playSound('click');
+      render();
+    }
+
+    function cloneGameForUndo(g) {
+      return JSON.parse(JSON.stringify({
+        mode: g.mode,
+        total: g.total,
+        totalMatches: g.totalMatches,
+        matchIndex: g.matchIndex,
+        champion: g.champion,
+        challenger: g.challenger,
+        queue: g.queue,
+        champStreak: g.champStreak,
+        roundItems: g.roundItems,
+        nextRound: g.nextRound,
+        pairIndex: g.pairIndex,
+        stats: g.stats,
+        history: g.history,
+        winner: g.winner,
+      }));
+    }
+
+    function pickSide(side) {
+      const g = state.game;
+      if (!g || g.winner) return;
+
+      // Save undo snapshot
+      g.undoStack.push(cloneGameForUndo(g));
+      if (g.undoStack.length > 80) g.undoStack.shift();
+
+      if (g.mode === 'winner-stays') {
+        const left = g.champion;
+        const right = g.challenger;
+        const picked = side === 'left' ? left : right;
+        const loser = side === 'left' ? right : left;
+        const prevStreak = g.champStreak;
+        const isUpset = side === 'right' && prevStreak > 0;
+
+        g.stats[picked.id].wins += 1;
+        if (side === 'left') {
+          g.champStreak += 1;
+        } else {
+          g.stats[left.id].currentStreak = 0;
+          g.champStreak = 1;
+          g.champion = right;
+        }
+        g.stats[picked.id].currentStreak = g.champStreak;
+        if (g.champStreak > g.stats[picked.id].maxStreak) {
+          g.stats[picked.id].maxStreak = g.champStreak;
+        }
+
+        g.history.push({
+          match: g.matchIndex,
+          winner: picked,
+          loser,
+          streakAfter: g.champStreak,
+          upset: isUpset,
+        });
+
+        pushKillfeed(picked, loser, isUpset);
+
+        if (g.queue.length === 0) {
+          g.winner = g.champion;
+          state.screen = 'result';
+          clearKillfeed();
+          playSound('victory');
+        } else {
+          g.challenger = g.queue.shift();
+          g.matchIndex += 1;
+          g.lastAnimSide = side === 'left' ? 'right' : 'both';
+
+          if (isUpset && prevStreak >= 3) {
+            showAnnouncer('왕좌 탈환 · 연승 저지!', `${picked.hero}이(가) ${left.hero}의 ${prevStreak}연승을 끊었습니다`, 'red');
+            playSound('upset');
+          } else if (side === 'left' && [3, 5, 8, 10, 15, 20].includes(g.champStreak)) {
+            const labelMap = {
+              3: ['폭주 중!', `${picked.hero} 3연승 달성`],
+              5: ['5연승 학살 중!', `${picked.hero} 막을 수 없는 트롤링`],
+              8: ['전장 지배!', `${picked.hero} 8연승 돌파`],
+              10: ['재앙 등급 아군!', `${picked.hero} 10연승 대기록`],
+              15: ['팀원 절망 구간!', `${picked.hero} 15연승 독주`],
+              20: ['전설의 트롤 등극!', `${picked.hero} 20연승 신화`],
+            };
+            const [hl, dt] = labelMap[g.champStreak];
+            showAnnouncer(hl, dt, 'orange');
+            playSound('streak');
+          } else {
+            playSound(isUpset ? 'upset' : 'click');
+          }
+        }
+      } else {
+        // Tournament mode
+        const left = g.roundItems[g.pairIndex];
+        const right = g.roundItems[g.pairIndex + 1];
+        const picked = side === 'left' ? left : right;
+        const loser = side === 'left' ? right : left;
+
+        g.stats[picked.id].wins += 1;
+        g.stats[picked.id].currentStreak += 1;
+        if (g.stats[picked.id].currentStreak > g.stats[picked.id].maxStreak) {
+          g.stats[picked.id].maxStreak = g.stats[picked.id].currentStreak;
+        }
+
+        g.nextRound.push(picked);
+        g.history.push({
+          match: g.matchIndex,
+          winner: picked,
+          loser,
+          streakAfter: g.stats[picked.id].wins,
+          upset: false,
+        });
+
+        pushKillfeed(picked, loser, false);
+
+        g.pairIndex += 2;
+        // Handle odd bye automatically
+        if (g.pairIndex === g.roundItems.length - 1) {
+          g.nextRound.push(g.roundItems[g.pairIndex]);
+          g.pairIndex += 1;
+        }
+
+        if (g.pairIndex >= g.roundItems.length) {
+          if (g.nextRound.length === 1) {
+            g.winner = g.nextRound[0];
+            state.screen = 'result';
+            clearKillfeed();
+            playSound('victory');
+          } else {
+            g.roundItems = g.nextRound;
+            g.nextRound = [];
+            g.pairIndex = 0;
+            g.matchIndex += 1;
+            g.lastAnimSide = 'both';
+            const rem = g.roundItems.length;
+            if (rem === 2) {
+              showAnnouncer('결승전 돌입!', '최악의 아군 최종 대결', 'red');
+              playSound('streak');
+            } else if (rem === 4 || rem === 8) {
+              showAnnouncer(`${rem}강 진출 완료`, '더 치열해진 최악의 아군 대결', 'orange');
+              playSound('streak');
+            } else {
+              playSound('click');
+            }
+          }
+        } else {
+          g.matchIndex += 1;
+          g.lastAnimSide = 'both';
+          playSound('click');
+        }
+      }
+
+      render();
+    }
+
+    function undoMove() {
+      const g = state.game;
+      if (!g || !g.undoStack || g.undoStack.length === 0) {
+        showToast('되돌릴 이전 기록이 없습니다.');
+        return;
+      }
+      const prev = g.undoStack.pop();
+      const stackRef = g.undoStack;
+      state.game = { ...prev, undoStack: stackRef, lastAnimSide: 'none' };
+      state.screen = 'game';
+      clearKillfeed();
+      playSound('click');
+      render();
+    }
+
+    function goHome() {
+      state.screen = 'start';
+      clearKillfeed();
+      render();
+    }
+
+    function openEditor() {
+      state.screen = 'editor';
+      clearKillfeed();
+      render();
+    }
+
+    // =========================================================================
+    // 7. KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeFeedbackModal();
+        closeConfirmModal(false);
+        return;
+      }
+      if (state.screen !== 'game') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === '1' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        pickSide('left');
+      } else if (e.key === '2' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        pickSide('right');
+      } else if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        undoMove();
+      }
+    });
+
+    // =========================================================================
+    // 8. RENDER SCREENS
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      document.getElementById('navTitle').textContent = state.title;
+
+      if (state.screen === 'start') {
+        app.innerHTML = renderStartScreen();
+      } else if (state.screen === 'game') {
+        app.innerHTML = renderGameScreen();
+      } else if (state.screen === 'result') {
+        app.innerHTML = renderResultScreen();
+      } else if (state.screen === 'editor') {
+        app.innerHTML = renderEditorScreen();
+      }
+    }
+
+    function renderStartScreen() {
+      const activeAll = state.items.filter(x => x.active);
+      const cTank = activeAll.filter(x => x.role === '탱커').length;
+      const cDmg = activeAll.filter(x => x.role === '딜러').length;
+      const cSup = activeAll.filter(x => x.role === '힐러').length;
+      const poolCount = getFilteredPool().length;
+      const matchCount = Math.max(0, poolCount - 1);
+
+      // Pick up to 6 distinct heroes from current filtered pool for the slanted roster strip
+      const previewHeroes = [];
+      const seenHero = new Set();
+      for (const item of getFilteredPool()) {
+        const url = item.customImage || getDefaultHeroImage(item.hero);
+        if (url && !seenHero.has(item.hero)) {
+          seenHero.add(item.hero);
+          previewHeroes.push({ hero: item.hero, role: item.role, url });
+          if (previewHeroes.length >= 6) break;
+        }
+      }
+
+      return `
+        <div class="max-w-5xl mx-auto anim-stage space-y-6">
+          <!-- Hero Stage -->
+          <section class="bg-[#18202c] text-white rounded-sm border border-[#2a3547] overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between gap-6">
+                <div class="space-y-3">
+                  <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-[1.18] text-white">
+                    ${escHTML(state.title)}
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+                    가장 감당하기 힘든 아군을 고르세요. 승자승 모드에서는 선택받은 최악의 아군이 왕좌를 지키며 다음 도전자와 끝까지 맞붙습니다.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <button onclick="startGame()" class="ow-slant ow-btn-primary h-12 px-7 rounded-sm font-black text-base shadow-lg cursor-pointer">
+                    <span class="ow-unslant">
+                      <span>월드컵 시작</span>
+                      <span class="font-display italic font-extrabold text-sm opacity-80">${poolCount}강 / ${matchCount}경기</span>
+                    </span>
+                  </button>
+                  <button onclick="openEditor()" class="h-12 px-5 rounded-sm bg-white/5 hover:bg-white/15 border border-white/15 text-sm font-bold text-slate-200 transition">
+                    시나리오 편집
+                  </button>
+                </div>
+              </div>
+
+              <!-- Slanted Hero Roster Preview -->
+              <div class="lg:col-span-5 bg-[#121822] border-t lg:border-t-0 lg:border-l border-white/10 p-5 sm:p-6 flex flex-col justify-center">
+                <div class="grid grid-cols-3 gap-2">
+                  ${previewHeroes.map(h => {
+                    const rc = roleColors(h.role);
+                    return `
+                      <div class="relative aspect-square bg-[#1a2433] border border-white/10 overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1" style="background:${rc.bar}"></div>
+                        <img src="${escHTML(h.url)}" alt="${escHTML(h.hero)}" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top" />
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0d121a] via-[#0d121a]/75 to-transparent px-2 py-1.5">
+                          <div class="text-[11px] font-bold text-white truncate">${escHTML(h.hero)}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+                  <span>활성화된 참가 항목</span>
+                  <span class="font-display italic font-bold text-base text-[#f99e1a]">${poolCount}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Unified Match Configuration Panel -->
+          <section class="bg-white rounded-sm border border-[#d4dce7] divide-y divide-[#e4e9f1]">
+            <!-- Row 1: Mode & Order -->
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#e4e9f1]">
+              <div class="p-5 sm:p-6">
+                <div class="text-xs font-extrabold text-[#647287] mb-3">진행 방식</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="state.mode='winner-stays';render()" class="p-3.5 rounded-sm border text-left transition ${state.mode === 'winner-stays' ? 'bg-[#18202c] border-[#18202c] text-white' : 'bg-[#f7f9fc] border-[#d4dce7] text-[#3a4659] hover:border-[#94a3b8]'}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-sm">승자승</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-xs ${state.mode === 'winner-stays' ? 'bg-[#f99e1a] text-[#18202c]' : 'bg-[#e2e8f0] text-[#475569]'}">기본</span>
+                    </div>
+                    <div class="text-xs mt-1 ${state.mode === 'winner-stays' ? 'text-slate-300' : 'text-[#647287]'}">이긴 아군이 남아 연승 도전</div>
+                  </button>
+                  <button onclick="state.mode='tournament';render()" class="p-3.5 rounded-sm border text-left transition ${state.mode === 'tournament' ? 'bg-[#18202c] border-[#18202c] text-white' : 'bg-[#f7f9fc] border-[#d4dce7] text-[#3a4659] hover:border-[#94a3b8]'}">
+                    <div class="font-extrabold text-sm">토너먼트</div>
+                    <div class="text-xs mt-1 ${state.mode === 'tournament' ? 'text-slate-300' : 'text-[#647287]'}">라운드별 1 대 1 결승 방식</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-5 sm:p-6">
+                <div class="text-xs font-extrabold text-[#647287] mb-3">대진 순서</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="state.orderMode='random';render()" class="p-3.5 rounded-sm border text-left transition ${state.orderMode === 'random' ? 'bg-[#18202c] border-[#18202c] text-white' : 'bg-[#f7f9fc] border-[#d4dce7] text-[#3a4659] hover:border-[#94a3b8]'}">
+                    <div class="font-extrabold text-sm">랜덤 셔플</div>
+                    <div class="text-xs mt-1 ${state.orderMode === 'random' ? 'text-slate-300' : 'text-[#647287]'}">매 판 무작위 대진표 생성</div>
+                  </button>
+                  <button onclick="state.orderMode='sequential';render()" class="p-3.5 rounded-sm border text-left transition ${state.orderMode === 'sequential' ? 'bg-[#18202c] border-[#18202c] text-white' : 'bg-[#f7f9fc] border-[#d4dce7] text-[#3a4659] hover:border-[#94a3b8]'}">
+                    <div class="font-extrabold text-sm">목록 순</div>
+                    <div class="text-xs mt-1 ${state.orderMode === 'sequential' ? 'text-slate-300' : 'text-[#647287]'}">탱커, 딜러, 힐러 순서대로</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Role Filter -->
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs font-extrabold text-[#647287]">참가 역할군</div>
+              <div class="flex flex-wrap gap-2">
+                ${[
+                  { key: 'all', label: '전체', count: activeAll.length, role: null },
+                  { key: '탱커', label: '탱커', count: cTank, role: '탱커' },
+                  { key: '딜러', label: '딜러', count: cDmg, role: '딜러' },
+                  { key: '힐러', label: '힐러', count: cSup, role: '힐러' },
+                ].map(opt => {
+                  const active = state.roleFilter === opt.key;
+                  const icon = opt.role ? roleIconSVG(opt.role, 'w-3.5 h-3.5') : '';
+                  return `
+                    <button onclick="state.roleFilter='${opt.key}';render()" class="h-9 px-3.5 rounded-sm text-xs sm:text-sm font-bold border transition inline-flex items-center gap-1.5 ${active ? 'bg-[#f99e1a] text-[#18202c] border-[#e68a00]' : 'bg-[#f7f9fc] text-[#3a4659] border-[#d4dce7] hover:border-[#94a3b8]'}">
+                      ${icon}
+                      <span>${opt.label}</span>
+                      <span class="font-display italic text-sm opacity-75">${opt.count}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Row 3: User Main Role (for Mental Analysis) -->
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#f9fbfd]">
+              <div>
+                <div class="text-xs font-extrabold text-[#647287]">내 주 포지션</div>
+                <div class="text-[11px] text-[#647287] mt-0.5">결과 화면에서 포지션별 맞춤 멘탈 분석을 제공합니다</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${[
+                  { key: '올라운드', label: '올라운드', role: null },
+                  { key: '탱커', label: '탱커', role: '탱커' },
+                  { key: '딜러', label: '딜러', role: '딜러' },
+                  { key: '힐러', label: '힐러', role: '힐러' },
+                ].map(opt => {
+                  const active = state.userMainRole === opt.key;
+                  const icon = opt.role ? roleIconSVG(opt.role, 'w-3.5 h-3.5') : '';
+                  return `
+                    <button onclick="state.userMainRole='${opt.key}';render()" class="h-9 px-3.5 rounded-sm text-xs sm:text-sm font-bold border transition inline-flex items-center gap-1.5 ${active ? 'bg-[#18202c] text-white border-[#18202c]' : 'bg-white text-[#3a4659] border-[#d4dce7] hover:border-[#94a3b8]'}">
+                      ${icon}
+                      <span>${opt.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderGameScreen() {
+      const g = state.game;
+      const isWS = g.mode === 'winner-stays';
+      const left = isWS ? g.champion : g.roundItems[g.pairIndex];
+      const right = isWS ? g.challenger : g.roundItems[g.pairIndex + 1];
+      const pct = Math.min(100, Math.round(((g.matchIndex - 1) / Math.max(1, g.totalMatches)) * 100));
+
+      let stageTitle = '';
+      let stageSub = '';
+      if (isWS) {
+        stageTitle = '승자승 서바이벌';
+        stageSub = `남은 도전자 ${g.queue.length}명`;
+      } else {
+        const rem = g.roundItems.length;
+        stageTitle = rem === 2 ? '결승전' : rem <= 4 ? '4강' : rem <= 8 ? '8강' : rem <= 16 ? '16강' : rem <= 32 ? '32강' : `${rem}강`;
+        stageSub = '토너먼트';
+      }
+
+      const renderCard = (item, side) => {
+        const rc = roleColors(item.role);
+        const isChamp = isWS && side === 'left' && g.champStreak > 0;
+        const animClass = (g.lastAnimSide === 'both' || g.lastAnimSide === side)
+          ? (side === 'right' ? 'anim-challenger' : 'anim-stage')
+          : '';
+        const keyHint = side === 'left' ? '1' : '2';
+
+        return `
+          <button onclick="pickSide('${side}')" class="ow-match-card ${isChamp ? 'is-champ' : ''} ${animClass} group relative w-full text-left rounded-sm overflow-hidden flex flex-col cursor-pointer">
+            <!-- Top Role Accent Bar -->
+            <div class="h-1.5 w-full" style="background:${rc.bar}"></div>
+
+            <!-- Portrait Stage -->
+            <div class="w-full aspect-[16/10] bg-[#141c28] overflow-hidden relative">
+              ${renderItemVisual(item)}
+
+              <!-- Corner Role & Hero Tag -->
+              <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-[#121822]/90 backdrop-blur-xs border border-white/15 px-2.5 py-1 rounded-xs">
+                <span style="color:${rc.main}">${roleIconSVG(item.role, 'w-3.5 h-3.5')}</span>
+                <span class="text-xs font-extrabold text-white">${escHTML(item.hero)}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${escHTML(item.role)}</span>
+              </div>
+
+              <!-- Corner Status Tag (Streak or Challenger) -->
+              ${isChamp ? `
+                <div class="absolute top-3 right-3 z-20 ow-slant bg-[#f99e1a] text-[#18202c] px-3 py-1 shadow-md">
+                  <span class="ow-unslant font-display italic font-black text-sm leading-none">${g.champStreak}연승 방어 중</span>
+                </div>
+              ` : (isWS && side === 'right' ? `
+                <div class="absolute top-3 right-3 z-20 ow-slant bg-[#18202c]/95 border border-white/25 text-white px-3 py-1">
+                  <span class="ow-unslant font-display italic font-bold text-xs tracking-wide leading-none">도전자</span>
+                </div>
+              ` : '')}
+            </div>
+
+            <!-- Scenario Copy -->
+            <div class="p-5 sm:p-7 flex-1 flex flex-col justify-between gap-4 bg-white">
+              <div class="text-xl sm:text-2xl font-black text-[#18202c] leading-snug tracking-tight group-hover:text-[#c97400] transition-colors">
+                ${escHTML(item.title)}
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#eef2f6] text-xs text-[#647287]">
+                <span class="font-bold group-hover:text-[#18202c] transition-colors">이 아군을 선택</span>
+                <kbd class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-xs bg-[#eceff4] border border-[#d4dce7] font-display font-bold text-[#3a4659]">${keyHint}</kbd>
+              </div>
+            </div>
+          </button>
+        `;
+      };
+
+      return `
+        <div class="space-y-5">
+          <!-- Match HUD Header -->
+          <div class="bg-white rounded-sm border border-[#d4dce7] px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-baseline gap-3">
+              <span class="font-display italic font-black text-2xl sm:text-3xl text-[#18202c] leading-none">
+                ${g.matchIndex} <span class="text-[#94a3b8] text-lg">/ ${g.totalMatches}</span>
+              </span>
+              <div class="flex items-center gap-2 text-xs sm:text-sm">
+                <span class="font-extrabold text-[#18202c]">${stageTitle}</span>
+                <span class="text-[#647287] font-medium">${stageSub}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="undoMove()" ${g.undoStack.length === 0 ? 'disabled' : ''} class="h-8 px-3 rounded-sm text-xs font-bold border transition inline-flex items-center gap-1.5 ${g.undoStack.length === 0 ? 'bg-[#f7f9fc] border-[#e2e8f0] text-[#94a3b8] cursor-not-allowed' : 'bg-white hover:bg-[#eceff4] border-[#cbd5e1] text-[#18202c]'}">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                <span>실행 취소</span>
+              </button>
+              <button onclick="goHome()" class="h-8 px-3 rounded-sm bg-white hover:bg-[#eceff4] border border-[#cbd5e1] text-xs font-bold text-[#3a4659] transition">
+                처음으로
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Track -->
+          <div class="w-full h-1.5 bg-[#d4dce7] overflow-hidden">
+            <div class="h-full bg-[#f99e1a] transition-all duration-200" style="width:${pct}%"></div>
+          </div>
+
+          <!-- 1v1 Arena -->
+          <div class="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+            ${renderCard(left, 'left')}
+
+            <!-- Desktop Skewed VS Emblem -->
+            <div class="hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none">
+              <div class="ow-slant w-14 h-12 bg-[#f99e1a] text-[#18202c] border-4 border-[#eceff4] shadow-lg flex items-center justify-center">
+                <span class="ow-unslant font-display italic font-black text-2xl leading-none">VS</span>
+              </div>
+            </div>
+
+            <!-- Mobile Skewed VS Emblem -->
+            <div class="flex md:hidden justify-center -my-2 z-30 pointer-events-none">
+              <div class="ow-slant px-4 h-9 bg-[#f99e1a] text-[#18202c] border-2 border-[#eceff4] shadow-md flex items-center justify-center">
+                <span class="ow-unslant font-display italic font-black text-lg leading-none">VS</span>
+              </div>
+            </div>
+
+            ${renderCard(right, 'right')}
+          </div>
+
+          <!-- Quiet Keyboard Hint -->
+          <div class="hidden sm:flex items-center justify-center gap-4 text-xs text-[#647287] pt-1">
+            <span>키보드 <strong class="text-[#18202c]">1 / ←</strong> 왼쪽 선택</span>
+            <span><strong class="text-[#18202c]">2 / →</strong> 오른쪽 선택</span>
+            <span><strong class="text-[#18202c]">Z</strong> 실행 취소</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultScreen() {
+      const g = state.game;
+      const w = g.winner;
+      const wStats = g.stats[w.id];
+      const rc = roleColors(w.role);
+
+      const itemMap = {};
+      state.items.forEach(x => { itemMap[x.id] = x; });
+      const ranking = Object.values(g.stats)
+        .map(s => ({ ...s, item: itemMap[s.id] }))
+        .filter(x => x.item)
+        .sort((a, b) => (b.id === w.id ? 1 : 0) - (a.id === w.id ? 1 : 0) || b.wins - a.wins || b.maxStreak - a.maxStreak);
+
+      const streakLeader = [...ranking].sort((a, b) => b.maxStreak - a.maxStreak || b.wins - a.wins)[0];
+
+      const roleWins = { '탱커': 0, '딜러': 0, '힐러': 0 };
+      g.history.forEach(h => {
+        if (roleWins[h.winner.role] !== undefined) roleWins[h.winner.role] += 1;
+      });
+      const totalH = Math.max(1, g.history.length);
+
+      const dreamTeam = buildWorstDreamTeam(ranking);
+      const mental = buildMentalAnalysis(g, roleWins, ranking);
+
+      return `
+        <div class="max-w-5xl mx-auto anim-stage space-y-6">
+          <!-- Play of the Game Champion Banner -->
+          <section class="bg-[#18202c] text-white rounded-sm border border-[#2a3547] border-t-4 border-t-[#f99e1a] overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+              <div class="md:col-span-5 aspect-[16/10] md:aspect-auto bg-[#121822] relative overflow-hidden">
+                ${renderItemVisual(w)}
+              </div>
+              <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <div class="inline-block ow-slant bg-[#f99e1a] text-[#18202c] px-3 py-1 mb-4">
+                    <span class="ow-unslant font-extrabold text-xs">최악의 아군 최종 우승</span>
+                  </div>
+                  <div class="flex items-center gap-2 mb-2 text-sm">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs border text-xs font-bold ${rc.darkBadge}">
+                      ${roleIconSVG(w.role, 'w-3.5 h-3.5')}
+                      <span>${escHTML(w.role)}</span>
+                    </span>
+                    <span class="font-bold text-slate-300">${escHTML(w.hero)}</span>
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-black text-white leading-snug">
+                    ${escHTML(w.title)}
+                  </h2>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+                  <div class="flex items-center gap-6">
+                    <div>
+                      <div class="text-[11px] text-slate-400 font-semibold">총 승리</div>
+                      <div class="font-display italic font-black text-3xl text-[#f99e1a] leading-tight">${wStats.wins}승</div>
+                    </div>
+                    <div>
+                      <div class="text-[11px] text-slate-400 font-semibold">최다 연승</div>
+                      <div class="font-display italic font-black text-3xl text-white leading-tight">${wStats.maxStreak}연승</div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadShareCardPNG()" class="ow-slant ow-btn-primary h-10 px-4 rounded-sm font-black text-sm cursor-pointer">
+                      <span class="ow-unslant">이미지 저장 (PNG)</span>
+                    </button>
+                    <button onclick="copyResultSummary()" class="h-10 px-4 rounded-sm bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition">
+                      텍스트 복사
+                    </button>
+                    <button onclick="startGame()" class="h-10 px-4 rounded-sm bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition">
+                      다시 하기
+                    </button>
+                    <button onclick="goHome()" class="h-10 px-4 rounded-sm bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 font-bold text-sm transition">
+                      처음으로
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Worst 5-Player Competitive Dream Team -->
+          <section class="bg-white rounded-sm border border-[#d4dce7] overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 bg-[#18202c] text-white flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-white">오늘 내 경쟁전 팀원 (최악의 5인 조합)</h3>
+                <p class="text-xs text-slate-300 mt-0.5">${escHTML(dreamTeam.verdict)}</p>
+              </div>
+              <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-xs">
+                <span class="text-xs font-bold text-slate-300">예상 승률</span>
+                <span class="font-display italic font-black text-2xl text-[#d92b4b] leading-none">${dreamTeam.winRate}%</span>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${dreamTeam.roster.map(entry => {
+                const erc = roleColors(entry.item.role);
+                return `
+                  <div class="border border-[#d4dce7] rounded-sm overflow-hidden flex flex-col bg-[#f9fbfd]">
+                    <div class="h-1 w-full" style="background:${erc.bar}"></div>
+                    <div class="aspect-[16/10] bg-[#141c28] relative overflow-hidden">
+                      ${renderItemVisual(entry.item)}
+                      <div class="absolute top-2 left-2 z-20 inline-flex items-center gap-1 bg-[#121822]/90 text-white px-2 py-0.5 rounded-xs text-[10px] font-extrabold border border-white/10">
+                        <span style="color:${erc.main}">${roleIconSVG(entry.item.role, 'w-3 h-3')}</span>
+                        <span>${escHTML(entry.item.hero)}</span>
+                      </div>
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div class="text-xs font-extrabold text-[#18202c] leading-snug">${escHTML(entry.item.title)}</div>
+                      <div class="text-[11px] font-bold text-[#647287]">${entry.wins}승 / ${entry.maxStreak}연승</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Main Role Mental Analysis + Role Distribution -->
+          <section class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <div class="md:col-span-7 bg-white rounded-sm border border-[#d4dce7] border-l-4 border-l-[#f99e1a] p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-extrabold text-[#647287]">멘탈 성향 분석 (${escHTML(mental.mainRole)} 유저)</span>
+                  <span class="px-2.5 py-0.5 rounded-xs bg-[#18202c] text-[#f99e1a] text-xs font-extrabold">${escHTML(mental.badge)}</span>
+                </div>
+                <p class="text-sm sm:text-base font-bold text-[#18202c] leading-relaxed">
+                  ${escHTML(mental.summary)}
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-3 border-t border-[#eef2f6] text-xs">
+                <div>
+                  <div class="text-[#647287] font-semibold">최다 연승 기록</div>
+                  <div class="font-extrabold text-[#18202c] truncate mt-0.5">${escHTML(streakLeader.item.hero)} (${streakLeader.maxStreak}연승)</div>
+                </div>
+                <div>
+                  <div class="text-[#647287] font-semibold">오늘의 천적 영웅</div>
+                  <div class="font-extrabold text-[#d92b4b] truncate mt-0.5">${escHTML(mental.nemesisHero)} (누적 ${mental.nemesisWins}승)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 bg-white rounded-sm border border-[#d4dce7] p-5 sm:p-6">
+              <div class="text-xs font-extrabold text-[#647287] mb-3">역할군별 승리 분포</div>
+              <div class="space-y-3 text-xs font-bold">
+                ${[
+                  { name: '탱커', val: roleWins['탱커'], color: '#0088cc' },
+                  { name: '딜러', val: roleWins['딜러'], color: '#d92b4b' },
+                  { name: '힐러', val: roleWins['힐러'], color: '#159a55' },
+                ].map(r => {
+                  const p = Math.round((r.val / totalH) * 100);
+                  return `
+                    <div>
+                      <div class="flex justify-between mb-1">
+                        <span class="inline-flex items-center gap-1.5 text-[#18202c]">
+                          <span style="color:${r.color}">${roleIconSVG(r.name, 'w-3.5 h-3.5')}</span>
+                          <span>${r.name}</span>
+                        </span>
+                        <span class="text-[#3a4659]">${r.val}승 (${p}%)</span>
+                      </div>
+                      <div class="w-full h-2 bg-[#eceff4] overflow-hidden">
+                        <div class="h-full" style="width:${p}%;background:${r.color}"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Ranking & Match Log -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-sm border border-[#d4dce7] p-5 sm:p-6">
+              <h3 class="text-sm font-extrabold text-[#18202c] mb-3">순위표 (상위 20)</h3>
+              <div class="max-h-72 overflow-y-auto divide-y divide-[#eef2f6] pr-1">
+                ${ranking.slice(0, 20).map((r, idx) => `
+                  <div class="flex items-center justify-between gap-3 py-2.5 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-display italic font-black text-base w-6 text-center ${idx === 0 ? 'text-[#d97706]' : idx < 3 ? 'text-[#0088cc]' : 'text-[#94a3b8]'}">${idx + 1}</span>
+                      <span class="truncate font-bold text-[#18202c]">${escHTML(r.item.title)}</span>
+                    </div>
+                    <span class="shrink-0 font-bold text-[#647287]">${r.wins}승 / ${r.maxStreak}연승</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-sm border border-[#d4dce7] p-5 sm:p-6">
+              <h3 class="text-sm font-extrabold text-[#18202c] mb-3">경기 기록 (${g.history.length}경기)</h3>
+              <div class="max-h-72 overflow-y-auto divide-y divide-[#eef2f6] pr-1">
+                ${[...g.history].reverse().map(h => `
+                  <div class="py-2.5 text-xs">
+                    <div class="flex items-center justify-between text-[11px] text-[#647287] mb-1">
+                      <span class="font-display italic font-bold text-xs text-[#3a4659]">#${h.match}</span>
+                      ${h.upset ? '<span class="text-[#d92b4b] font-extrabold">왕좌 교체</span>' : `<span class="text-[#c97400] font-bold">${h.streakAfter}연승</span>`}
+                    </div>
+                    <div class="font-bold text-[#18202c] truncate">승: ${escHTML(h.winner.title)}</div>
+                    <div class="text-[#647287] truncate">패: ${escHTML(h.loser.title)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Feedback Callout -->
+          <section class="bg-white rounded-sm border border-[#d4dce7] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-[#18202c]">더 최악인 아군이나 트롤 조합이 떠올랐나요?</div>
+              <div class="text-xs text-[#647287] mt-0.5">새 시나리오를 제보하면 내 월드컵에 바로 추가하고 운영자에게도 보낼 수 있습니다.</div>
+            </div>
+            <button onclick="openFeedbackModal()" class="h-10 px-4 rounded-sm bg-[#18202c] hover:bg-[#f99e1a] hover:text-[#18202c] text-white text-xs sm:text-sm font-extrabold transition shrink-0">
+              시나리오 제보하기
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    function copyResultSummary() {
+      const g = state.game;
+      const w = g.winner;
+      const wStats = g.stats[w.id];
+      const itemMap = {};
+      state.items.forEach(x => { itemMap[x.id] = x; });
+      const top5 = Object.values(g.stats)
+        .map(s => ({ ...s, item: itemMap[s.id] }))
+        .filter(x => x.item)
+        .sort((a, b) => (b.id === w.id ? 1 : 0) - (a.id === w.id ? 1 : 0) || b.wins - a.wins || b.maxStreak - a.maxStreak)
+        .slice(0, 5);
+
+      const text = [
+        `[${state.title}] 결과`,
+        `최종 우승: (${w.role}/${w.hero}) ${w.title} [${wStats.wins}승, 최다 ${wStats.maxStreak}연승]`,
+        ``,
+        `상위 5개 최악의 아군:`,
+        ...top5.map((r, i) => `${i + 1}. ${r.item.title} (${r.wins}승 / ${r.maxStreak}연승)`),
+      ].join('\n');
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('결과 요약을 클립보드에 복사했습니다.');
+        } catch (e) {
+          showToast('복사에 실패했습니다.');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('결과 요약을 클립보드에 복사했습니다.'))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function loadCanvasImage(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 2600);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      const chars = Array.from(String(text || ''));
+      const lines = [];
+      let line = '';
+      for (const ch of chars) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = ch;
+          if (lines.length >= maxLines) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line && lines.length < maxLines) lines.push(line);
+      if (lines.length === maxLines && chars.join('').length > lines.join('').length) {
+        lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+      }
+      lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+      return lines.length;
+    }
+
+    async function downloadShareCardPNG() {
+      const g = state.game;
+      if (!g || !g.winner) return;
+      showToast('공유 카드 이미지를 생성하고 있습니다...');
+
+      const w = g.winner;
+      const wStats = g.stats[w.id];
+      const itemMap = {};
+      state.items.forEach(x => { itemMap[x.id] = x; });
+      const ranking = Object.values(g.stats)
+        .map(s => ({ ...s, item: itemMap[s.id] }))
+        .filter(x => x.item)
+        .sort((a, b) => (b.id === w.id ? 1 : 0) - (a.id === w.id ? 1 : 0) || b.wins - a.wins || b.maxStreak - a.maxStreak);
+
+      const roleWins = { '탱커': 0, '딜러': 0, '힐러': 0 };
+      g.history.forEach(h => {
+        if (roleWins[h.winner.role] !== undefined) roleWins[h.winner.role] += 1;
+      });
+      const totalH = Math.max(1, g.history.length);
+      const dreamTeam = buildWorstDreamTeam(ranking);
+      const mental = buildMentalAnalysis(g, roleWins, ranking);
+
+      const canvas = document.createElement('canvas');
+      const W = 1200;
+      const H = 1120;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontSans = "'Pretendard Variable', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif";
+      const fontDisp = "'Barlow Condensed', 'Pretendard Variable', sans-serif";
+
+      // Load winner & dream team images in parallel (safe fallback if CORS blocks)
+      const [winnerImg, ...rosterImgs] = await Promise.all([
+        loadCanvasImage(w.customImage || getDefaultHeroImage(w.hero)),
+        ...dreamTeam.roster.map(r => loadCanvasImage(r.item.customImage || getDefaultHeroImage(r.item.hero))),
+      ]);
+
+      // Background
+      ctx.fillStyle = '#eceff4';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top Orange Bar
+      ctx.fillStyle = '#f99e1a';
+      ctx.fillRect(0, 0, W, 8);
+
+      // Champion Dark Banner
+      ctx.fillStyle = '#18202c';
+      ctx.fillRect(0, 8, W, 372);
+
+      // Header metadata
+      ctx.fillStyle = '#f99e1a';
+      ctx.font = `800 18px ${fontSans}`;
+      ctx.fillText(state.title, 52, 56);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `700 16px ${fontSans}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`내 주 포지션: ${mental.mainRole}`, W - 52, 56);
+      ctx.textAlign = 'left';
+
+      // Winner portrait box
+      const wpX = 52, wpY = 82, wpW = 360, wpH = 256;
+      const wRc = roleColors(w.role);
+      ctx.fillStyle = '#121822';
+      ctx.fillRect(wpX, wpY, wpW, wpH);
+      ctx.fillStyle = wRc.bar;
+      ctx.fillRect(wpX, wpY, wpW, 6);
+      if (winnerImg) {
+        const scale = Math.min(wpW / winnerImg.width, (wpH - 6) / winnerImg.height);
+        const dw = winnerImg.width * scale;
+        const dh = winnerImg.height * scale;
+        ctx.drawImage(winnerImg, wpX + (wpW - dw) / 2, wpY + 6 + (wpH - 6 - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = wRc.dark;
+        ctx.fillRect(wpX, wpY + 6, wpW, wpH - 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 42px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(w.hero, wpX + wpW / 2, wpY + wpH / 2 + 14);
+        ctx.textAlign = 'left';
+      }
+
+      // Winner info on right
+      const wiX = 448;
+      ctx.fillStyle = '#f99e1a';
+      ctx.fillRect(wiX, 88, 174, 30);
+      ctx.fillStyle = '#18202c';
+      ctx.font = `900 15px ${fontSans}`;
+      ctx.fillText('최악의 아군 최종 우승', wiX + 14, 109);
+
+      ctx.fillStyle = wRc.main;
+      ctx.font = `800 18px ${fontSans}`;
+      ctx.fillText(`${w.role} · ${w.hero}`, wiX, 154);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 38px ${fontSans}`;
+      drawWrappedText(ctx, w.title, wiX, 204, W - wiX - 52, 48, 2);
+
+      // Winner stats
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `700 14px ${fontSans}`;
+      ctx.fillText('총 승리', wiX, 300);
+      ctx.fillText('최다 연승', wiX + 150, 300);
+      ctx.fillStyle = '#f99e1a';
+      ctx.font = `italic 900 36px ${fontDisp}`;
+      ctx.fillText(`${wStats.wins}승`, wiX, 338);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`${wStats.maxStreak}연승`, wiX + 150, 338);
+
+      // Section 2: Worst 5-Player Dream Team
+      const dtY = 412;
+      ctx.fillStyle = '#18202c';
+      ctx.font = `900 24px ${fontSans}`;
+      ctx.fillText('오늘 내 경쟁전 팀원 (최악의 5인 조합)', 52, dtY + 26);
+
+      ctx.fillStyle = '#647287';
+      ctx.font = `600 16px ${fontSans}`;
+      ctx.fillText(dreamTeam.verdict, 52, dtY + 54);
+
+      // Win rate pill
+      ctx.fillStyle = '#18202c';
+      ctx.fillRect(W - 240, dtY, 188, 56);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `700 13px ${fontSans}`;
+      ctx.fillText('예상 승률', W - 224, dtY + 34);
+      ctx.fillStyle = '#d92b4b';
+      ctx.font = `italic 900 30px ${fontDisp}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${dreamTeam.winRate}%`, W - 68, dtY + 38);
+      ctx.textAlign = 'left';
+
+      // 5 Roster Cards
+      const cardY = dtY + 76;
+      const cardGap = 16;
+      const cardW = (W - 104 - cardGap * 4) / 5;
+      const cardH = 280;
+
+      dreamTeam.roster.forEach((entry, idx) => {
+        const cx = 52 + idx * (cardW + cardGap);
+        const erc = roleColors(entry.item.role);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx, cardY, cardW, cardH);
+        ctx.strokeStyle = '#d4dce7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cardY, cardW, cardH);
+
+        ctx.fillStyle = erc.bar;
+        ctx.fillRect(cx, cardY, cardW, 5);
+
+        // Portrait area
+        const pH = 136;
+        ctx.fillStyle = '#141c28';
+        ctx.fillRect(cx, cardY + 5, cardW, pH);
+        const rImg = rosterImgs[idx];
+        if (rImg) {
+          const s = Math.min(cardW / rImg.width, pH / rImg.height);
+          const dw = rImg.width * s;
+          const dh = rImg.height * s;
+          ctx.drawImage(rImg, cx + (cardW - dw) / 2, cardY + 5 + (pH - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = erc.dark;
+          ctx.fillRect(cx, cardY + 5, cardW, pH);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 22px ${fontSans}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(entry.item.hero, cx + cardW / 2, cardY + 5 + pH / 2 + 8);
+          ctx.textAlign = 'left';
+        }
+
+        // Hero & Role label
+        ctx.fillStyle = erc.main;
+        ctx.font = `800 13px ${fontSans}`;
+        ctx.fillText(`${entry.item.role} · ${entry.item.hero}`, cx + 12, cardY + pH + 28);
+
+        // Scenario title
+        ctx.fillStyle = '#18202c';
+        ctx.font = `800 15px ${fontSans}`;
+        drawWrappedText(ctx, entry.item.title, cx + 12, cardY + pH + 54, cardW - 24, 21, 3);
+
+        // Wins
+        ctx.fillStyle = '#647287';
+        ctx.font = `700 12px ${fontSans}`;
+        ctx.fillText(`${entry.wins}승 / ${entry.maxStreak}연승`, cx + 12, cardY + cardH - 14);
+      });
+
+      // Section 3: Mental Analysis + Role Distribution
+      const botY = cardY + cardH + 28;
+      const botH = 264;
+
+      // Left: Mental Analysis Card
+      const leftW = 660;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(52, botY, leftW, botH);
+      ctx.strokeStyle = '#d4dce7';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, botY, leftW, botH);
+      ctx.fillStyle = '#f99e1a';
+      ctx.fillRect(52, botY, 6, botH);
+
+      ctx.fillStyle = '#647287';
+      ctx.font = `800 15px ${fontSans}`;
+      ctx.fillText(`멘탈 성향 분석 (${mental.mainRole} 유저)`, 78, botY + 38);
+
+      // Badge
+      ctx.fillStyle = '#18202c';
+      const badgeW = Math.min(240, ctx.measureText(mental.badge).width + 34);
+      ctx.fillRect(52 + leftW - badgeW - 24, botY + 18, badgeW, 30);
+      ctx.fillStyle = '#f99e1a';
+      ctx.font = `800 14px ${fontSans}`;
+      ctx.fillText(mental.badge, 52 + leftW - badgeW - 10, botY + 38);
+
+      ctx.fillStyle = '#18202c';
+      ctx.font = `800 22px ${fontSans}`;
+      drawWrappedText(ctx, mental.summary, 78, botY + 86, leftW - 56, 32, 3);
+
+      ctx.fillStyle = '#647287';
+      ctx.font = `700 14px ${fontSans}`;
+      ctx.fillText('오늘의 천적 영웅', 78, botY + botH - 46);
+      ctx.fillStyle = '#d92b4b';
+      ctx.font = `900 20px ${fontSans}`;
+      ctx.fillText(`${mental.nemesisHero} (누적 ${mental.nemesisWins}승)`, 78, botY + botH - 20);
+
+      // Right: Role Distribution Card
+      const rightX = 52 + leftW + 20;
+      const rightW = W - rightX - 52;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rightX, botY, rightW, botH);
+      ctx.strokeStyle = '#d4dce7';
+      ctx.strokeRect(rightX, botY, rightW, botH);
+
+      ctx.fillStyle = '#647287';
+      ctx.font = `800 15px ${fontSans}`;
+      ctx.fillText('역할군별 승리 분포', rightX + 24, botY + 38);
+
+      const bars = [
+        { name: '탱커', val: roleWins['탱커'], color: '#0088cc' },
+        { name: '딜러', val: roleWins['딜러'], color: '#d92b4b' },
+        { name: '힐러', val: roleWins['힐러'], color: '#159a55' },
+      ];
+      bars.forEach((b, idx) => {
+        const by = botY + 78 + idx * 58;
+        const p = Math.round((b.val / totalH) * 100);
+        ctx.fillStyle = '#18202c';
+        ctx.font = `800 15px ${fontSans}`;
+        ctx.fillText(b.name, rightX + 24, by);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#3a4659';
+        ctx.font = `700 15px ${fontSans}`;
+        ctx.fillText(`${b.val}승 (${p}%)`, rightX + rightW - 24, by);
+        ctx.textAlign = 'left';
+
+        const barW = rightW - 48;
+        ctx.fillStyle = '#eceff4';
+        ctx.fillRect(rightX + 24, by + 10, barW, 14);
+        ctx.fillStyle = b.color;
+        ctx.fillRect(rightX + 24, by + 10, Math.round((barW * p) / 100), 14);
+      });
+
+      // Trigger PNG download
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `ow-worst-teammate-${Date.now()}.png`;
+        a.click();
+        showToast('결과 공유 카드(PNG)가 저장되었습니다.');
+      } catch (err) {
+        showToast('이미지 저장에 실패했습니다. 텍스트 복사를 이용해 주세요.');
+      }
+    }
+
+    // =========================================================================
+    // 9. CUSTOM EDITOR
+    // =========================================================================
+    function buildEditorItemsHTML() {
+      const q = state.editorSearch.trim().toLowerCase();
+      const filtered = state.items.filter(item => {
+        const roleOk = state.editorRole === '전체' || item.role === state.editorRole;
+        const textOk = !q || item.title.toLowerCase().includes(q) || item.hero.toLowerCase().includes(q);
+        return roleOk && textOk;
+      });
+
+      if (filtered.length === 0) {
+        return `
+          <div class="bg-white rounded-sm border border-[#d4dce7] p-8 text-center text-sm text-[#647287]">
+            조건에 맞는 시나리오가 없습니다. 검색어를 지우거나 위에서 새 시나리오를 추가해 보세요.
+          </div>
+        `;
+      }
+
+      return filtered.map(item => {
+        const rc = roleColors(item.role);
+        const isEdit = state.editingId === item.id;
+        return `
+          <div class="rounded-sm bg-white border ${item.active ? 'border-[#d4dce7]' : 'border-[#e2e8f0] opacity-60'} p-3.5 transition">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${item.active ? 'checked' : ''} onchange="toggleItemActive(${item.id}, this.checked)" class="w-4 h-4 accent-[#f99e1a] cursor-pointer shrink-0" />
+              <div class="w-16 h-11 rounded-xs overflow-hidden bg-[#141c28] border border-[#cbd5e1] shrink-0">
+                ${renderItemVisual(item)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-[10px] font-extrabold border ${rc.badge}">
+                    ${roleIconSVG(item.role, 'w-2.5 h-2.5')}
+                    <span>${escHTML(item.role)}</span>
+                  </span>
+                  <span class="text-xs font-bold text-[#647287]">${escHTML(item.hero)}</span>
+                </div>
+                <div class="text-sm font-bold text-[#18202c] truncate">${escHTML(item.title)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="state.editingId = state.editingId === ${item.id} ? null : ${item.id}; updateEditorList();" class="h-8 px-3 rounded-sm bg-[#f7f9fc] hover:bg-[#e2e8f0] text-xs font-bold text-[#18202c] border border-[#cbd5e1] transition">
+                  ${isEdit ? '닫기' : '편집'}
+                </button>
+                <button onclick="deleteItem(${item.id})" class="h-8 px-2.5 rounded-sm bg-[#d92b4b]/10 hover:bg-[#d92b4b] hover:text-white text-xs font-bold text-[#be1d3b] border border-[#d92b4b]/25 transition">삭제</button>
+              </div>
+            </div>
+
+            ${isEdit ? `
+              <div class="mt-3 pt-3 border-t border-[#e4e9f1] grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <select onchange="updateItemField(${item.id}, 'role', this.value)" class="sm:col-span-2 px-3 py-2 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]">
+                  ${['탱커', '딜러', '힐러'].map(r => `<option value="${r}" ${item.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+                <input type="text" value="${escHTML(item.hero)}" onchange="updateItemField(${item.id}, 'hero', this.value)" placeholder="영웅" class="sm:col-span-3 px-3 py-2 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]" />
+                <input type="text" value="${escHTML(item.title)}" onchange="updateItemField(${item.id}, 'title', this.value)" placeholder="상황 설명" class="sm:col-span-7 px-3 py-2 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]" />
+
+                <div class="sm:col-span-7 flex items-center gap-2">
+                  <input type="text" value="${escHTML(item.customImage || '')}" onchange="updateItemField(${item.id}, 'customImage', this.value)" placeholder="이미지 URL 붙여넣기 (비우면 기본 영웅 초상화)" class="flex-1 px-3 py-2 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs text-[#18202c]" />
+                </div>
+                <div class="sm:col-span-5 flex items-center gap-2">
+                  <label class="flex-1 text-center py-2 px-3 rounded-sm bg-[#18202c] hover:bg-[#2a3547] text-white text-xs font-bold cursor-pointer transition">
+                    이미지 업로드
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadItemImage(${item.id}, event)" />
+                  </label>
+                  ${item.customImage ? `<button onclick="updateItemField(${item.id}, 'customImage', '')" class="py-2 px-3 rounded-sm bg-[#eceff4] hover:bg-[#dde3ec] text-xs font-bold text-[#3a4659] border border-[#cbd5e1]">기본 이미지</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateEditorList() {
+      const container = document.getElementById('editorList');
+      if (container) {
+        container.innerHTML = buildEditorItemsHTML();
+      }
+      const counter = document.getElementById('editorActiveCount');
+      if (counter) {
+        counter.textContent = `${state.items.filter(x => x.active).length}개`;
+      }
+    }
+
+    function renderEditorScreen() {
+      const activeCount = state.items.filter(x => x.active).length;
+
+      return `
+        <div class="max-w-5xl mx-auto anim-stage space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-[#18202c]">커스텀 편집기</h2>
+              <p class="text-xs text-[#647287] mt-0.5">전체 ${state.items.length}개 중 <strong id="editorActiveCount" class="text-[#c97400]">${activeCount}개</strong> 활성화됨 (자동 저장)</p>
+            </div>
+            <button onclick="goHome()" class="ow-slant ow-btn-primary h-10 px-5 rounded-sm font-black text-xs sm:text-sm cursor-pointer">
+              <span class="ow-unslant">편집 완료</span>
+            </button>
+          </div>
+
+          <!-- Title & Bulk Tools -->
+          <div class="rounded-sm bg-white border border-[#d4dce7] p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold text-[#647287] mb-1.5">월드컵 제목</label>
+              <input type="text" value="${escHTML(state.title)}" oninput="state.title=this.value;saveData();" class="w-full px-3.5 py-2.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-sm font-bold text-[#18202c]" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="bulkToggle(true)" class="px-3 py-2 rounded-sm bg-[#f7f9fc] hover:bg-[#e2e8f0] text-xs font-bold text-[#18202c] border border-[#cbd5e1] transition">전체 선택</button>
+              <button onclick="bulkToggle(false)" class="px-3 py-2 rounded-sm bg-[#f7f9fc] hover:bg-[#e2e8f0] text-xs font-bold text-[#18202c] border border-[#cbd5e1] transition">전체 해제</button>
+              <button onclick="exportJSON()" class="px-3 py-2 rounded-sm bg-[#0088cc]/10 hover:bg-[#0088cc] hover:text-white text-xs font-bold text-[#006da6] border border-[#0088cc]/25 transition">JSON 내보내기</button>
+              <button onclick="document.getElementById('jsonImportInput').click()" class="px-3 py-2 rounded-sm bg-[#159a55]/10 hover:bg-[#159a55] hover:text-white text-xs font-bold text-[#117d45] border border-[#159a55]/25 transition">JSON 불러오기</button>
+              <button onclick="confirmResetDefaults()" class="px-3 py-2 rounded-sm bg-[#d92b4b]/10 hover:bg-[#d92b4b] hover:text-white text-xs font-bold text-[#be1d3b] border border-[#d92b4b]/25 transition">기본 64개로 초기화</button>
+            </div>
+          </div>
+
+          <!-- Add New Scenario -->
+          <div class="rounded-sm bg-white border border-[#d4dce7] border-l-4 border-l-[#f99e1a] p-5">
+            <div class="text-xs font-extrabold text-[#18202c] mb-3">새 시나리오 추가</div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="newRole" class="sm:col-span-2 px-3 py-2.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]">
+                <option value="탱커">탱커</option>
+                <option value="딜러">딜러</option>
+                <option value="힐러">힐러</option>
+              </select>
+              <input id="newHero" type="text" placeholder="영웅 이름 (예: 트레이서)" class="sm:col-span-3 px-3 py-2.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]" />
+              <input id="newTitle" type="text" placeholder="최악의 상황 문구 입력" class="sm:col-span-5 px-3 py-2.5 rounded-sm bg-[#f7f9fc] border border-[#cbd5e1] text-xs font-bold text-[#18202c]" />
+              <button onclick="addNewScenario()" class="sm:col-span-2 py-2.5 px-4 rounded-sm bg-[#18202c] hover:bg-[#f99e1a] hover:text-[#18202c] text-white font-extrabold text-xs transition">추가</button>
+            </div>
+          </div>
+
+          <!-- Search & Role Filter -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" value="${escHTML(state.editorSearch)}" oninput="state.editorSearch=this.value;updateEditorList();" placeholder="시나리오 또는 영웅 검색" class="flex-1 px-4 py-2.5 rounded-sm bg-white border border-[#cbd5e1] text-sm text-[#18202c]" />
+            <div class="flex gap-1.5">
+              ${['전체', '탱커', '딜러', '힐러'].map(r => `
+                <button onclick="state.editorRole='${r}';render();" class="px-3.5 py-2 rounded-sm text-xs font-extrabold border transition ${state.editorRole === r ? 'bg-[#18202c] text-white border-[#18202c]' : 'bg-white text-[#3a4659] border-[#cbd5e1] hover:border-[#94a3b8]'}">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div id="editorList" class="space-y-2">
+            ${buildEditorItemsHTML()}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleItemActive(id, checked) {
+      const it = state.items.find(x => x.id === id);
+      if (it) { it.active = checked; saveData(); render(); }
+    }
+
+    function updateItemField(id, field, value) {
+      const it = state.items.find(x => x.id === id);
+      if (it) { it[field] = value; saveData(); render(); }
+    }
+
+    function uploadItemImage(id, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          updateItemField(id, 'customImage', dataUrl);
+          showToast('커스텀 이미지가 적용되었습니다!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addNewScenario() {
+      const role = document.getElementById('newRole').value;
+      const hero = document.getElementById('newHero').value.trim() || '커스텀';
+      const title = document.getElementById('newTitle').value.trim();
+      if (!title) {
+        showToast('시나리오 문구를 입력해 주세요.');
+        return;
+      }
+      const nextId = state.items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 100) + 1;
+      state.items.unshift({ id: nextId, role, hero, title, active: true, customImage: '' });
+      saveData();
+      showToast('새 시나리오가 추가되었습니다!');
+      render();
+    }
+
+    function deleteItem(id) {
+      openConfirmModal('항목 삭제', '이 시나리오를 목록에서 삭제하시겠습니까?', () => {
+        state.items = state.items.filter(x => x.id !== id);
+        if (state.editingId === id) state.editingId = null;
+        saveData();
+        showToast('삭제되었습니다.');
+        render();
+      });
+    }
+
+    function bulkToggle(val) {
+      state.items.forEach(x => { x.active = val; });
+      saveData();
+      render();
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal('기본 64개로 초기화', '모든 커스텀 수정 사항이 사라지고 기본 64개 시나리오로 초기화됩니다. 계속할까요?', () => {
+        state.title = DEFAULT_TITLE;
+        state.items = DEFAULT_SCENARIOS.map(x => ({ ...x }));
+        state.editingId = null;
+        saveData();
+        showToast('기본 64개 시나리오로 초기화되었습니다.');
+        render();
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ title: state.title, items: state.items }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ow_worst_teammate_custom.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 파일로 내보냈습니다.');
+    }
+
+    function handleJSONImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length >= 2) {
+            state.title = parsed.title || DEFAULT_TITLE;
+            state.items = parsed.items;
+            saveData();
+            showToast(`총 ${parsed.items.length}개 항목을 불러왔습니다!`);
+            render();
+          } else {
+            showToast('올바른 월드컵 JSON 형식이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('JSON 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 10. INIT
+    // =========================================================================
+    loadData();
+    render();
+  </script>
+</body>
+</html>
